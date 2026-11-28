@@ -6,8 +6,8 @@ The WattWise app talks only to the Flask API in `../api/` (see `api/README.md`).
 
 | Screen | What it shows | API calls |
 |---|---|---|
-| Settings | API address (saved on the device), connection test, choose or create a household | `/health`, `/households` |
-| Dashboard | Units and bill so far this month, month-end forecast, estimated bill, slab warning with the classifier as a second opinion, and how the forecast was made | `/bill`, `/forecast`, `/slab-warning` |
+| Settings | API address (saved on the device), connection test, choose or create a household, and the tariff placeholder warning | `/health`, `/households` |
+| Dashboard | Units and bill so far this month, month-end forecast, estimated bill, day-by-day chart of the month, next 7 days, slab warning with the classifier as a second opinion, and how the forecast was made | `/bill`, `/forecast`, `/forecast/next-days`, `/slab-warning`, `/analysis` |
 | Reading | Add a daily reading (date + kWh, no negatives); recent readings | `POST /readings`, `/analysis` |
 | Appliances | Add and list appliances; breakdown with a pie chart of units and cost | `/appliances`, `/appliances/breakdown` |
 | Analysis | Monthly bar chart (complete and partial months), daily line chart, average, highest and lowest month | `/analysis` |

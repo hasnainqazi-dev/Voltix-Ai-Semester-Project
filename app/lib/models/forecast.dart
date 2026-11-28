@@ -134,3 +134,33 @@ class SlabWarning {
     nextSlabRate: asDoubleOrNull(json['next_slab_rate']),
   );
 }
+
+/// GET /households/{id}/forecast/next-days
+class NextDaysForecast {
+  const NextDaysForecast({
+    required this.days,
+    required this.method,
+    required this.totalKwh,
+    required this.dailyForecasts,
+    this.cutoffDate,
+    this.note,
+  });
+
+  final int days;
+
+  /// "linear_regression" or "simple_average".
+  final String method;
+  final double totalKwh;
+  final List<DailyValue> dailyForecasts;
+  final DateTime? cutoffDate;
+  final String? note;
+
+  factory NextDaysForecast.fromJson(Json json) => NextDaysForecast(
+    days: asInt(json['days'], 7),
+    method: asString(json['method'], 'unknown'),
+    totalKwh: asDouble(json['total_kwh']),
+    dailyForecasts: asJsonList(json['daily_forecasts']).map(DailyValue.fromJson).toList(),
+    cutoffDate: asDate(json['cutoff_date']),
+    note: asStringOrNull(json['note']),
+  );
+}

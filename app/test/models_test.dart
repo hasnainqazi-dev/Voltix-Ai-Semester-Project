@@ -64,6 +64,16 @@ void main() {
     expect(simple.note, contains('Only 3 day(s)'));
   });
 
+  test('next 7 days forecast', () {
+    final next = NextDaysForecast.fromJson(readmeExample('GET /households/<id>/forecast/next-days'));
+    expect(next.days, 7);
+    expect(next.method, 'linear_regression');
+    expect(next.totalKwh, 25.985);
+    expect(next.dailyForecasts.first.date, DateTime(2013, 11, 16));
+    expect(next.dailyForecasts, hasLength(3)); // the README shortens the list; "..." is skipped
+    expect(NextDaysForecast.fromJson({}).dailyForecasts, isEmpty);
+  });
+
   test('slab warning with a disagreeing second opinion', () {
     final warning = SlabWarning.fromJson(readmeExample('GET /households/<id>/slab-warning'));
     expect(warning.slab, 2);

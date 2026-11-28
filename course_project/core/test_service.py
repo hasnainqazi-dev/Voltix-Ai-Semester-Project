@@ -127,6 +127,31 @@ def test_forecast_ignores_old_gaps():
     raises_input_error(SERVICE.forecast_month_end, readings, text="2024-11-13")
 
 
+def test_forecast_next_days_matches_month_end_method():
+    # Same model and method: the first 7 days equal the month-end forecast's first 7 days.
+    readings = days("2024-10-25", "2024-11-10")
+    readings["2024-11-08"] = 14.0
+    week = SERVICE.forecast_next_days(readings)
+    month = SERVICE.forecast_month_end(readings)
+    assert week["method"] == "linear_regression" and week["days"] == 7 and is_json(week)
+    assert [row["date"] for row in week["daily_forecasts"]] == [f"2024-11-{d}" for d in range(11, 18)]
+    assert week["daily_forecasts"] == month["daily_forecasts"][:7]
+    # Unlike the month-end forecast, it continues into the next month.
+    late = SERVICE.forecast_next_days(days("2024-11-01", "2024-11-28"))
+    assert late["daily_forecasts"][-1]["date"] == "2024-12-05"
+
+
+def test_forecast_next_days_short_history_and_bad_input():
+    result = SERVICE.forecast_next_days(days("2024-11-01", "2024-11-03", kwh=6.0), days=3)
+    assert result["method"] == "simple_average" and "Only 3 day(s)" in result["note"]
+    assert result["total_kwh"] == 18.0
+    raises_input_error(SERVICE.forecast_next_days, days("2024-11-01", "2024-11-10"), 0, text="1 to 31")
+    raises_input_error(SERVICE.forecast_next_days, days("2024-11-01", "2024-11-10"), 40, text="1 to 31")
+    gap = days("2024-11-01", "2024-11-10")
+    del gap["2024-11-07"]
+    raises_input_error(SERVICE.forecast_next_days, gap, text="2024-11-07")
+
+
 def test_forecast_rejects_bad_readings():
     raises_input_error(SERVICE.forecast_month_end, {}, text="No daily readings")
     raises_input_error(SERVICE.forecast_month_end, {"2024-11-01": -1}, text="negative")

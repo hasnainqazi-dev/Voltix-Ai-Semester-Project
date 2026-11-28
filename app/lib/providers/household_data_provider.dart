@@ -18,6 +18,7 @@ class HouseholdDataProvider extends ChangeNotifier {
   Loadable<MonthBill> bill = const Loadable.idle();
   Loadable<Forecast> forecast = const Loadable.idle();
   Loadable<SlabWarning> slabWarning = const Loadable.idle();
+  Loadable<NextDaysForecast> nextDays = const Loadable.idle();
   Loadable<Analysis> analysis = const Loadable.idle();
   Loadable<Insights> insights = const Loadable.idle();
   Loadable<List<Appliance>> appliances = const Loadable.idle();
@@ -38,6 +39,7 @@ class HouseholdDataProvider extends ChangeNotifier {
     bill = const Loadable.idle();
     forecast = const Loadable.idle();
     slabWarning = const Loadable.idle();
+    nextDays = const Loadable.idle();
     analysis = const Loadable.idle();
     insights = const Loadable.idle();
     appliances = const Loadable.idle();
@@ -74,6 +76,7 @@ class HouseholdDataProvider extends ChangeNotifier {
     if (force || bill.isIdle) _load(() => bill, (v) => bill = v, (api, id) => api.bill(id)),
     if (force || forecast.isIdle) _load(() => forecast, (v) => forecast = v, (api, id) => api.forecast(id)),
     if (force || slabWarning.isIdle) _load(() => slabWarning, (v) => slabWarning = v, (api, id) => api.slabWarning(id)),
+    if (force || nextDays.isIdle) _load(() => nextDays, (v) => nextDays = v, (api, id) => api.nextDays(id)),
   ]);
 
   Future<void> loadAnalysis({bool force = false}) async {
@@ -110,6 +113,7 @@ class HouseholdDataProvider extends ChangeNotifier {
     bill = const Loadable.idle();
     forecast = const Loadable.idle();
     slabWarning = const Loadable.idle();
+    nextDays = const Loadable.idle();
     insights = const Loadable.idle();
     await loadAnalysis(force: true); // the recent readings list comes from the analysis
     return result;

@@ -55,6 +55,9 @@ void main() {
     expect(find.text('93.5 kWh'), findsOneWidget); // units to next slab
     expect(find.text('Second opinion (SVM (RBF)): slab 1'), findsOneWidget);
     expect(find.textContaining('The classifier disagrees'), findsOneWidget);
+    expect(find.text('Next 7 days'), findsOneWidget);
+    expect(find.textContaining('25.985'), findsNothing); // shown rounded
+    expect(find.textContaining('About 26.0 kWh in total'), findsOneWidget);
   });
 
   testWidgets('a household without readings gets an empty state, not an error', (tester) async {

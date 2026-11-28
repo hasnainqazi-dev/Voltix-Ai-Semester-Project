@@ -93,3 +93,19 @@ def project_month_end(model, daily_kwh, cutoff_date, holiday_dates=()):
         "projected_total": units_so_far + forecast_remaining,
         "daily_forecasts": pd.Series(forecasts, dtype=float),
     }
+
+
+def forecast_next_days(model, last_7_days, first_day, days, holiday_dates=()):
+    """Forecast `days` days starting at `first_day`, from the 7 most recent daily values.
+
+    The same step-by-step method as project_month_end: each forecast is fed back as
+    "yesterday" for the next day. Returns a pd.Series of kWh indexed by date.
+    """
+    holiday_dates = set(pd.to_datetime(list(holiday_dates)))
+    history = list(last_7_days)[-7:]
+    forecasts = {}
+    for day in pd.date_range(pd.Timestamp(first_day), periods=days, freq="D"):
+        prediction = max(float(model.predict(feature_row(history, day, holiday_dates))[0]), 0.0)
+        forecasts[day] = prediction
+        history.append(prediction)
+    return pd.Series(forecasts, dtype=float)

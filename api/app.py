@@ -121,6 +121,9 @@ def create_app(db_file=None, service=None):
         if not isinstance(readings, list):
             raise InputError('Send one reading {"date": "2024-11-01", "kwh": 9.5} or a list of them.')
         series = to_daily_series(readings)   # checks dates, kWh >= 0 and repeated dates
+        future = series.index[series.index > pd.Timestamp.today().normalize()]
+        if len(future):
+            raise InputError(f"Readings cannot be in the future: {', '.join(str(d.date()) for d in future[:5])}.")
         saved = db.upsert_readings(household_id, [(str(day.date()), kwh) for day, kwh in series.items()])
         return jsonify({
             "household_id": household_id,
@@ -175,6 +178,15 @@ def create_app(db_file=None, service=None):
     def forecast(household_id):
         household_or_404(household_id)
         result = wattwise.forecast_month_end(readings_or_error(household_id), request.args.get("cutoff"))
+        return jsonify({"household_id": household_id, **result})
+
+    @app.get("/households/<int:household_id>/forecast/next-days")
+    def forecast_next_days(household_id):
+        household_or_404(household_id)
+        days = request.args.get("days", "7")
+        if not days.isdigit():
+            raise InputError(f"days must be a whole number from 1 to 31, got {days!r}.")
+        result = wattwise.forecast_next_days(readings_or_error(household_id), int(days), request.args.get("cutoff"))
         return jsonify({"household_id": household_id, **result})
 
     @app.get("/households/<int:household_id>/slab-warning")

@@ -111,6 +111,7 @@ class _DashboardState extends State<_Dashboard> {
             );
           },
         ),
+        _inline(data.nextDays, (next) => _NextDaysCard(forecast: next)),
         if (forecast != null) _ForecastMethod(forecast: forecast),
         if (bill == null && data.bill.error != null) InfoBanner.error(text: data.bill.error!),
       ],
@@ -403,6 +404,61 @@ class _Legend extends StatelessWidget {
       Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
     ],
   );
+}
+
+// ---------------------------------------------------------------- next 7 days
+
+class _NextDaysCard extends StatelessWidget {
+  const _NextDaysCard({required this.forecast});
+
+  final NextDaysForecast forecast;
+
+  @override
+  Widget build(BuildContext context) {
+    final days = forecast.dailyForecasts;
+    final highest = days.fold<double>(0, (max, day) => day.kwh > max ? day.kwh : max);
+    return SectionCard(
+      title: 'Next ${forecast.days} days',
+      subtitle:
+          'About ${Format.units(forecast.totalKwh)} in total · '
+          '${forecast.method == 'linear_regression' ? 'Linear Regression' : 'average so far'}',
+      icon: Icons.date_range_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final day in days)
+                Expanded(
+                  child: Column(
+                    children: [
+                      Text(
+                        day.kwh.toStringAsFixed(1),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, fontFeatures: tabularFigures),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        height: 8 + 56 * (highest <= 0 ? 0 : day.kwh / highest),
+                        width: 22,
+                        decoration: BoxDecoration(
+                          color: AppColors.amber.withValues(alpha: 0.8),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(Format.weekday(day.date), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text('${day.date.day}', style: const TextStyle(fontSize: 11, color: AppColors.subtle)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          if (forecast.note != null) ...[const SizedBox(height: 12), InfoBanner.warning(text: forecast.note!)],
+        ],
+      ),
+    );
+  }
 }
 
 // ---------------------------------------------------------------- forecast method

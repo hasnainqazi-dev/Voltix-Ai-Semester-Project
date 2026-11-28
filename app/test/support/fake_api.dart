@@ -41,6 +41,7 @@ MockClient fakeApi({List<http.Request>? log}) => MockClient((request) async {
     '/bill' => ok(readmeExample('GET /households/<id>/bill')),
     '/forecast' => ok(readmeExample('GET /households/<id>/forecast', index: id == 2 ? 1 : 0)),
     '/slab-warning' => ok(readmeExample('GET /households/<id>/slab-warning')),
+    '/forecast/next-days' => ok(readmeExample('GET /households/<id>/forecast/next-days')),
     '/appliances' => ok(readmeExample('GET /households/<id>/appliances')),
     '/appliances/breakdown' => ok(readmeExample('GET /households/<id>/appliances/breakdown')),
     '/analysis' => ok(readmeExample('GET /households/<id>/analysis')),

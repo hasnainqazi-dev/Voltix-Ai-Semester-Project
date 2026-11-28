@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from core.billing import BillCalculator
-from core.forecast import feature_row, project_month_end
+from core.forecast import feature_row, forecast_next_days, project_month_end
 from core.slab_features import SLAB_FEATURES, slab_feature_row
 from core.tariff import Tariff
 
@@ -237,6 +237,39 @@ class WattWise:
             result[key] = _round(result[key])
         result["daily_forecasts"] = [{"date": row["date"], "kwh": _round(row["kwh"])} for row in result["daily_forecasts"]]
         return _plain(result)
+
+    def forecast_next_days(self, daily_kwh, days=7, cutoff_date=None):
+        """Forecast each of the next `days` days (1 to 31) after the cut-off (default: last reading).
+
+        Uses the forecast model with the 7 days before the cut-off. With fewer than 7
+        days of history it repeats the average so far and says so in `note`.
+        """
+        if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 31:
+            raise InputError(f"days must be a whole number from 1 to 31, got {days!r}.")
+        series = to_daily_series(daily_kwh)
+        cutoff = series.index.max() if cutoff_date is None else _parse_date(cutoff_date, "cutoff_date")
+        if cutoff not in series.index:
+            raise InputError(f"There is no reading for the cut-off date {cutoff.date()}.")
+        known = series[(series.index > cutoff - pd.Timedelta(days=HISTORY_DAYS)) & (series.index <= cutoff)]
+        _check_no_missing_days(known, known.index.min(), cutoff)
+
+        first_day = cutoff + pd.Timedelta(days=1)
+        if len(known) >= HISTORY_DAYS:
+            daily = forecast_next_days(self.forecast_model, known.values, first_day, days, self.holiday_dates)
+            method, note = "linear_regression", None
+        else:
+            daily = pd.Series(float(known.mean()), index=pd.date_range(first_day, periods=days, freq="D"))
+            method = "simple_average"
+            note = (f"Only {len(known)} day(s) of history; the forecast model needs {HISTORY_DAYS}. "
+                    f"Each day uses the average so far instead.")
+        return _plain({
+            "cutoff_date": str(cutoff.date()),
+            "days": days,
+            "method": method,
+            "note": note,
+            "total_kwh": _round(daily.sum()),
+            "daily_forecasts": [{"date": str(day.date()), "kwh": _round(kwh)} for day, kwh in daily.items()],
+        })
 
     # ------------------------------------------------------------ slab
 

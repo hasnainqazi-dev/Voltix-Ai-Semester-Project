@@ -68,6 +68,10 @@ class ApiClient {
   Future<Forecast> forecast(int householdId) async =>
       Forecast.fromJson(await _get('/households/$householdId/forecast'));
 
+  /// Forecast for each of the next [days] days (1 to 31).
+  Future<NextDaysForecast> nextDays(int householdId, {int days = 7}) async =>
+      NextDaysForecast.fromJson(await _get('/households/$householdId/forecast/next-days', {'days': '$days'}));
+
   Future<SlabWarning> slabWarning(int householdId) async =>
       SlabWarning.fromJson(await _get('/households/$householdId/slab-warning'));
 

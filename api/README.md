@@ -24,6 +24,7 @@ flask --app api.app run          # http://127.0.0.1:5000
 
 ```bash
 python -m api.test_api                         # from the project root
+python -m api.smoke_test                       # starts the real API on a temporary demo database and calls every endpoint
 cd course_project && python -m core.test_service   # core tests, see the main README
 ```
 
@@ -68,7 +69,7 @@ Request: `{"name": "My home"}` → `201`
 
 ### `POST /households/<id>/readings`
 
-One reading `{"date": "2024-11-01", "kwh": 9.5}` or a list of them. A date that is already stored is **replaced** (upsert). kWh must be a number >= 0, and a date may appear only once per request; if any reading is bad, nothing is saved.
+One reading `{"date": "2024-11-01", "kwh": 9.5}` or a list of them. A date that is already stored is **replaced** (upsert). kWh must be a number >= 0, the date may not be in the future, and a date may appear only once per request; if any reading is bad, nothing is saved. Readings may be sent in any order: they are stored by date. Each reading is the kWh used on that day (not a cumulative meter total).
 
 Request: `[{"date": "2024-11-02", "kwh": 8.0}, {"date": "2024-11-03", "kwh": 11.2}]`
 
@@ -131,6 +132,17 @@ Month-end projection from `WattWise.forecast_month_end`. The cut-off defaults to
  "note": "Only 3 day(s) of history; the forecast model needs 7. Used the simple projection (average so far x days in month) instead.",
  "daily_forecasts": [{"date": "2024-11-04", "kwh": 9.567}, "..."]}
 ```
+
+### `GET /households/<id>/forecast/next-days[?days=7&cutoff=YYYY-MM-DD]`
+
+Forecast for each of the next `days` days (1 to 31, default 7) after the cut-off, from `WattWise.forecast_next_days`. It uses the same model and day-by-day method as the month-end forecast, but continues into the next month. The 7 days before the cut-off must all have readings; with fewer than 7 days of history, `method` is `simple_average` and `note` says so.
+
+```json
+{"household_id": 1, "cutoff_date": "2013-11-15", "days": 7, "method": "linear_regression", "note": null, "total_kwh": 25.985,
+ "daily_forecasts": [{"date": "2013-11-16", "kwh": 3.799}, {"date": "2013-11-17", "kwh": 4.074}, {"date": "2013-11-18", "kwh": 3.562}, "..."]}
+```
+
+`days=abc` or `days=50` → `400`.
 
 ### `GET /households/<id>/slab-warning[?cutoff=YYYY-MM-DD]`
 

@@ -248,6 +248,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
         ),
+        const InfoBanner.warning(
+          text:
+              'Tariff rates are placeholders. Every rupee amount in the app uses '
+              'course_project/tariffs/pk_tariff.csv on the server, which still has example rates, not the real '
+              'Pakistani tariff. To use real rates, edit that file: the rate_per_unit column of each "slab" row '
+              '(slab_start and slab_end are the unit limits), and the rate_per_unit value of the "fixed_charge" and '
+              '"tax_percent" rows. Then restart the API.',
+        ),
         const Card(
           child: Padding(
             padding: EdgeInsets.all(18),
@@ -262,8 +270,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Text('WattWise', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                       SizedBox(height: 2),
                       Text(
-                        'Electricity bill and usage analyzer. Bills use the tariff file on the server '
-                        '(tariffs/pk_tariff.csv), which still has placeholder rates.',
+                        'Electricity bill and usage analyzer: Pakistani slab bills, month-end forecast, slab '
+                        'warning, appliance costs and saving tips.',
                         style: TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.4),
                       ),
                     ],

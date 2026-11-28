@@ -154,6 +154,29 @@ def test_forecast_with_missing_days_is_rejected():
     assert_error(client.get(f"/households/{hid}/forecast?cutoff=2024-12-01"), 400, "no reading")
 
 
+def test_future_readings_are_rejected():
+    client, hid = client_with_household()
+    tomorrow = str((pd.Timestamp.today() + pd.Timedelta(days=1)).date())
+    assert_error(client.post(f"/households/{hid}/readings", json={"date": tomorrow, "kwh": 3}), 400, "future")
+    assert_error(client.post(f"/households/{hid}/readings", json=[{"date": "2024-11-01", "kwh": 3},
+                                                                   {"date": "2099-01-01", "kwh": 3}]), 400, "2099-01-01")
+    assert client.get("/households").get_json()["households"][0]["reading_count"] == 0   # nothing was saved
+    # Readings may arrive in any order; they are stored by date.
+    client.post(f"/households/{hid}/readings", json=list(reversed(days("2024-11-01", "2024-11-03"))))
+    assert client.get("/households").get_json()["households"][0]["first_date"] == "2024-11-01"
+
+
+def test_forecast_next_days():
+    client, hid = client_with_household(days("2024-10-25", "2024-11-15"))
+    body = client.get(f"/households/{hid}/forecast/next-days").get_json()
+    assert body["days"] == 7 and len(body["daily_forecasts"]) == 7 and body["method"] == "linear_regression"
+    assert body["daily_forecasts"][0]["date"] == "2024-11-16"
+    three = client.get(f"/households/{hid}/forecast/next-days?days=3").get_json()
+    assert three["daily_forecasts"] == body["daily_forecasts"][:3]
+    assert_error(client.get(f"/households/{hid}/forecast/next-days?days=abc"), 400, "whole number")
+    assert_error(client.get(f"/households/{hid}/forecast/next-days?days=50"), 400, "1 to 31")
+
+
 def test_slab_warning():
     client, hid = client_with_household(days("2024-10-25", "2024-11-15", kwh=6))
     body = client.get(f"/households/{hid}/slab-warning").get_json()
