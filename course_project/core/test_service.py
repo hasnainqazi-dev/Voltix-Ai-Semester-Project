@@ -113,6 +113,20 @@ def test_forecast_rejects_missing_days():
     raises_input_error(SERVICE.forecast_month_end, days("2024-11-01", "2024-11-15"), "2024-11-20", text="no reading")
 
 
+def test_forecast_ignores_old_gaps():
+    # A gap in September does not matter for a November forecast; the result is the
+    # same as sending only the days the forecast uses.
+    readings = {**days("2024-09-01", "2024-09-20"), **days("2024-10-20", "2024-11-15")}
+    readings["2024-11-12"] = 13.0
+    used_only = {day: kwh for day, kwh in readings.items() if day >= "2024-11-01"}
+    full = SERVICE.forecast_month_end(readings)
+    assert full["method"] == "linear_regression"
+    assert full == SERVICE.forecast_month_end(used_only)
+    # But a gap inside the last 7 days is still an error.
+    del readings["2024-11-13"]
+    raises_input_error(SERVICE.forecast_month_end, readings, text="2024-11-13")
+
+
 def test_forecast_rejects_bad_readings():
     raises_input_error(SERVICE.forecast_month_end, {}, text="No daily readings")
     raises_input_error(SERVICE.forecast_month_end, {"2024-11-01": -1}, text="negative")

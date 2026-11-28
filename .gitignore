@@ -12,3 +12,6 @@ __pycache__/
 course_project/data/**
 !course_project/data/**/
 !course_project/data/**/.gitkeep
+
+# API database (made by the API and api/seed_demo.py)
+api/*.db

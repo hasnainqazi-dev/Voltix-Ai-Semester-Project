@@ -187,8 +187,11 @@ class WattWise:
         if cutoff not in series.index:
             raise InputError(f"There is no reading for the cut-off date {cutoff.date()}.")
 
-        known = series[series.index <= cutoff]
+        # Only the current month and the last 7 days are used, so an old gap in a long
+        # history does not block the forecast. These days must be complete.
         month_start = cutoff.replace(day=1)
+        window_start = min(month_start, cutoff - pd.Timedelta(days=HISTORY_DAYS - 1))
+        known = series[(series.index >= window_start) & (series.index <= cutoff)]
         first_day = known.index.min()
         if first_day > month_start:
             raise InputError(
@@ -257,6 +260,7 @@ class WattWise:
 
         return _plain({
             "cutoff_date": forecast["cutoff_date"],
+            "days_remaining": forecast["days_remaining"],
             "units_so_far": _round(forecast["units_so_far"]),
             "projected_total": _round(projected),
             "method": forecast["method"],

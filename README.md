@@ -13,7 +13,8 @@ Only methods from the course are used: Python, OOP, NumPy, Pandas, Matplotlib, s
 - `course_project/data/raw/` - the original datasets (not tracked by git)
 - `course_project/data/processed/` - files made by the notebooks (not tracked by git)
 - `course_project/models/` - saved models (`.joblib`)
-- `api/`, `app/` - backend and app, built later
+- `api/` - Flask REST API over `core.service.WattWise` (see `api/README.md`); run with `flask --app api.app run` from the project root
+- `app/` - Flutter app, built later
 - `docs/` - proposal and viva documents
 
 ## Setup
@@ -47,6 +48,10 @@ Only methods from the course are used: Python, OOP, NumPy, Pandas, Matplotlib, s
    cd course_project
    python -m core.test_billing
    python -m core.test_service
+   python -m core.test_appliances
+   python -m core.test_tips
+   cd ..
+   python -m api.test_api
    ```
 
 6. Start Jupyter and run the notebooks in order. In each one, use **Kernel > Restart and Run All**:
