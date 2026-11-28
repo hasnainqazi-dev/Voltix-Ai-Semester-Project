@@ -8,6 +8,8 @@ No model is involved: the rules are simple so they are easy to explain.
                          saving keeps the month in the cheaper slab
     near_next_slab     - the forecast ends just below the next slab
     big_appliance      - one appliance uses a large share of the appliance units
+                         (always-on appliances such as a fridge are skipped,
+                         because "use it one hour less" does not apply to them)
     unusual_days       - recent days were far above the forecast
     high_usage_group   - the household's daily pattern is in the high-usage cluster
     no_issues          - none of the rules above applied
@@ -15,10 +17,17 @@ No model is involved: the rules are simple so they are easy to explain.
 
 CLOSE_TO_LIMIT_UNITS = 20    # "just over" / "just below" a slab limit
 BIG_APPLIANCE_PERCENT = 30   # an appliance using this share or more gets a tip
+ALWAYS_ON_WORDS = ("refrigerator", "fridge", "freezer")
 
 
 def _tip(tip_id, message):
     return {"id": tip_id, "message": message}
+
+
+def is_always_on(name):
+    """True for appliances that run all day and cannot simply be used less (fridge, freezer)."""
+    name = name.lower()
+    return any(word in name for word in ALWAYS_ON_WORDS)
 
 
 def saving_tips(bill_calculator, slab=None, breakdown=None, unusual_days=(), cluster=None):
@@ -56,9 +65,10 @@ def saving_tips(bill_calculator, slab=None, breakdown=None, unusual_days=(), clu
                 f"{tariff.slab_upper_limit(number):.0f} would cost Rs {slab['next_slab_rate']:.2f} per unit "
                 f"instead of Rs {slab['slab_rate']:.2f}."))
 
-    if breakdown is not None and breakdown["appliances"]:
-        top = breakdown["appliances"][0]   # sorted largest first
-        if top["share_percent"] >= BIG_APPLIANCE_PERCENT and top["hours_per_day"] >= 1:
+    if breakdown is not None:
+        # The largest appliance that can be used less (the list is sorted largest first).
+        top = next((row for row in breakdown["appliances"] if not is_always_on(row["name"])), None)
+        if top is not None and top["share_percent"] >= BIG_APPLIANCE_PERCENT and top["hours_per_day"] >= 1:
             saved_units = top["watts"] * 1 * breakdown["days"] / 1000
             month_units = slab["projected_total"] if slab is not None else breakdown["total_units"]
             saved_units = min(saved_units, month_units)

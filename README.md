@@ -14,7 +14,7 @@ Only methods from the course are used: Python, OOP, NumPy, Pandas, Matplotlib, s
 - `course_project/data/processed/` - files made by the notebooks (not tracked by git)
 - `course_project/models/` - saved models (`.joblib`)
 - `api/` - Flask REST API over `core.service.WattWise` (see `api/README.md`); run with `flask --app api.app run` from the project root
-- `app/` - Flutter app, built later
+- `app/` - Flutter app (web and Android) that calls the API (see `app/README.md`)
 - `docs/` - proposal and viva documents
 
 ## Setup

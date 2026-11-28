@@ -192,15 +192,14 @@ Monthly totals, average, highest and lowest month, and chart-ready arrays (all m
 
 - `cluster`: from the stored profile, or `null` with a `reason` if there is none.
 - `unusual_days`: each of the last 30 readings is checked with `WattWise.is_unusual`. Days without 7 complete days before them are skipped and counted.
-- `tips`: rule-based tips from `core/tips.py`.
+- `tips`: rule-based tips from `core/tips.py`. The "use it less" appliance tip skips always-on appliances (refrigerator, fridge, freezer); in the demo the next-largest appliance has only 16% of the units, so there is no appliance tip.
 
 ```json
 {"household_id": 1,
  "cluster": {"cluster": 2, "cluster_name": "low", "reason": null},
  "unusual_days": {"checked_days": 30, "skipped_days": 0, "threshold_kwh": 8.87, "alerts": []},
  "tips": [
-   {"id": "slab_saving", "message": "You are on track for 106 units, only 6 above the slab 1 limit of 100. Using about 0.4 kWh less per day for the remaining 15 days keeps you in slab 1 and saves about Rs 76."},
-   {"id": "big_appliance", "message": "Refrigerator uses 48% of your appliance units. Using it one hour less per day saves about 4 units and Rs 53 a month."}],
+   {"id": "slab_saving", "message": "You are on track for 106 units, only 6 above the slab 1 limit of 100. Using about 0.4 kWh less per day for the remaining 15 days keeps you in slab 1 and saves about Rs 76."}],
  "notes": []}
 ```
 
