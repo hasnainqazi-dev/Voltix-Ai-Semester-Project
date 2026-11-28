@@ -1,0 +1,14 @@
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+
+# Jupyter auto-save files
+.ipynb_checkpoints/
+
+# Data files: ignore everything in the data folder (raw and processed),
+# but keep the folders themselves through their .gitkeep files.
+course_project/data/**
+!course_project/data/**/
+!course_project/data/**/.gitkeep
