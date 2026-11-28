@@ -13,7 +13,7 @@ The WattWise app talks only to the Flask API in `../api/` (see `api/README.md`).
 | Analysis | Monthly bar chart (complete and partial months), daily line chart, average, highest and lowest month | `/analysis` |
 | Insights | Household group (or why there is none), unusual days, saving tips | `/insights` |
 
-Phones get a bottom navigation bar; screens 800 px or wider (web) get a navigation rail.
+Phones get five bottom tabs, with Settings and a household switcher in the top bar. Screens 800 px or wider (web) get a navigation rail with the WattWise logo; from 1200 px the rail also shows labels. Adding an appliance opens a bottom sheet on phones and a dialog on wide screens, with presets for common appliances.
 
 ## Code structure
 
@@ -25,7 +25,8 @@ lib/
   services/api_client.dart   every HTTP call; turns errors into readable ApiException messages
   providers/                 SettingsProvider (API address, household), HouseholdDataProvider (screen data)
   screens/                   the six screens and the appliance breakdown
-  widgets/                   shared cards, loading/empty/error views, slab warning card
+  widgets/                   shared cards, loading skeletons, empty/error views, slab warning card,
+                             household switcher
 test/
   models_test.dart           parses the example responses in api/README.md
   api_client_test.dart       URLs, request bodies, 400/500/network errors

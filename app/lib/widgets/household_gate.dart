@@ -19,10 +19,11 @@ class HouseholdGate extends StatelessWidget {
     if (!settings.ready) return const LoadingView();
     if (settings.householdId == null) {
       return EmptyState(
-        icon: Icons.home_outlined,
-        title: 'No household selected',
-        message: 'Choose or create a household in Settings. The demo household from api/seed_demo.py '
-            'already has 60 days of readings.',
+        icon: Icons.bolt_rounded,
+        title: 'Welcome to WattWise',
+        message:
+            'Connect to the WattWise server and choose a household to see your bill, forecast and '
+            'saving tips. The demo household already has 60 days of readings.',
         actionLabel: 'Open Settings',
         onAction: () => HomeShell.goTo(context, AppTab.settings),
       );
@@ -32,9 +33,10 @@ class HouseholdGate extends StatelessWidget {
     // screen try anyway; it will show the API's error.
     if (needsReadings && household != null && !household.hasReadings) {
       return EmptyState(
-        icon: Icons.add_chart,
+        icon: Icons.add_chart_rounded,
         title: 'No readings yet',
-        message: '${household.name} has no meter readings. Add a daily reading to see the bill, '
+        message:
+            '${household.name} has no meter readings. Add a daily reading to see the bill, '
             'forecast and charts.',
         actionLabel: 'Add a reading',
         onAction: () => HomeShell.goTo(context, AppTab.addReading),

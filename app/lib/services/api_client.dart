@@ -24,8 +24,8 @@ class ApiException implements Exception {
 /// so changing the base URL changes it everywhere.
 class ApiClient {
   ApiClient(String baseUrl, {http.Client? httpClient, this.timeout = const Duration(seconds: 15)})
-      : baseUrl = normalizeBaseUrl(baseUrl),
-        _http = httpClient ?? http.Client();
+    : baseUrl = normalizeBaseUrl(baseUrl),
+      _http = httpClient ?? http.Client();
 
   final String baseUrl;
   final Duration timeout;
@@ -57,9 +57,9 @@ class ApiClient {
   Future<Household> createHousehold(String name) async =>
       Household.fromJson(await _send('POST', '/households', {'name': name}));
 
-  Future<ReadingSaveResult> addReading(int householdId, DateTime date, double kwh) async =>
-      ReadingSaveResult.fromJson(
-          await _send('POST', '/households/$householdId/readings', {'date': isoDate(date), 'kwh': kwh}));
+  Future<ReadingSaveResult> addReading(int householdId, DateTime date, double kwh) async => ReadingSaveResult.fromJson(
+    await _send('POST', '/households/$householdId/readings', {'date': isoDate(date), 'kwh': kwh}),
+  );
 
   /// Month as YYYY-MM; null means the month of the latest reading.
   Future<MonthBill> bill(int householdId, {String? month}) async =>
@@ -75,8 +75,13 @@ class ApiClient {
       asJsonList((await _get('/households/$householdId/appliances'))['appliances']).map(Appliance.fromJson).toList();
 
   Future<Appliance> addAppliance(int householdId, String name, double watts, double hoursPerDay) async =>
-      Appliance.fromJson(await _send('POST', '/households/$householdId/appliances',
-          {'name': name, 'watts': watts, 'hours_per_day': hoursPerDay}));
+      Appliance.fromJson(
+        await _send('POST', '/households/$householdId/appliances', {
+          'name': name,
+          'watts': watts,
+          'hours_per_day': hoursPerDay,
+        }),
+      );
 
   Future<ApplianceBreakdown> applianceBreakdown(int householdId) async =>
       ApplianceBreakdown.fromJson(await _get('/households/$householdId/appliances/breakdown'));
@@ -96,7 +101,9 @@ class ApiClient {
     };
     final uri = Uri.tryParse('$baseUrl$path');
     if (baseUrl.isEmpty || uri == null || !uri.hasAuthority) {
-      throw ApiException('The API address "$baseUrl" is not valid. Set it in Settings, for example http://127.0.0.1:5000.');
+      throw ApiException(
+        'The API address "$baseUrl" is not valid. Set it in Settings, for example http://127.0.0.1:5000.',
+      );
     }
     return parameters.isEmpty ? uri : uri.replace(queryParameters: parameters);
   }
@@ -105,13 +112,13 @@ class ApiClient {
       _run(() => _http.get(_uri(path, query), headers: const {'Accept': 'application/json'}));
 
   Future<Json> _send(String method, String path, Object body) => _run(() {
-        final uri = _uri(path);
-        final headers = const {'Content-Type': 'application/json', 'Accept': 'application/json'};
-        final encoded = jsonEncode(body);
-        return method == 'PUT'
-            ? _http.put(uri, headers: headers, body: encoded)
-            : _http.post(uri, headers: headers, body: encoded);
-      });
+    final uri = _uri(path);
+    final headers = const {'Content-Type': 'application/json', 'Accept': 'application/json'};
+    final encoded = jsonEncode(body);
+    return method == 'PUT'
+        ? _http.put(uri, headers: headers, body: encoded)
+        : _http.post(uri, headers: headers, body: encoded);
+  });
 
   Future<Json> _run(Future<http.Response> Function() request) async {
     final http.Response response;
@@ -122,8 +129,10 @@ class ApiClient {
     } on TimeoutException {
       throw ApiException('The API at $baseUrl did not answer within ${timeout.inSeconds} seconds.');
     } catch (_) {
-      throw ApiException('Could not reach the API at $baseUrl. Check that the server is running and the '
-          'address in Settings is right.');
+      throw ApiException(
+        'Could not reach the API at $baseUrl. Check that the server is running and the '
+        'address in Settings is right.',
+      );
     }
     return _decode(response);
   }
@@ -140,7 +149,9 @@ class ApiClient {
       throw ApiException('The API sent a reply the app does not understand.', statusCode: response.statusCode);
     }
     final message = body is Map<String, dynamic> ? asStringOrNull(body['error']) : null;
-    throw ApiException(message ?? 'The API answered with error ${response.statusCode}.',
-        statusCode: response.statusCode);
+    throw ApiException(
+      message ?? 'The API answered with error ${response.statusCode}.',
+      statusCode: response.statusCode,
+    );
   }
 }

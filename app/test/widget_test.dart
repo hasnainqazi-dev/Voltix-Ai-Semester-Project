@@ -8,7 +8,12 @@ import 'package:wattwise_app/main.dart';
 
 import 'support/fake_api.dart';
 
-Future<void> startApp(WidgetTester tester, {int? household, Size size = const Size(1200, 900), List<http.Request>? log}) async {
+Future<void> startApp(
+  WidgetTester tester, {
+  int? household,
+  Size size = const Size(1200, 900),
+  List<http.Request>? log,
+}) async {
   SharedPreferences.setMockInitialValues({'household_id': ?household});
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -114,7 +119,6 @@ void main() {
       Icons.kitchen_outlined,
       Icons.bar_chart_outlined,
       Icons.lightbulb_outline,
-      Icons.settings_outlined,
       Icons.dashboard_outlined,
     ]) {
       await openTab(tester, icon);
@@ -122,7 +126,27 @@ void main() {
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
     }
+
+    // On phones, Settings opens as its own page from the top bar.
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('API base URL'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // The add-appliance form opens as a bottom sheet on phones.
     await openTab(tester, Icons.kitchen_outlined);
+    await tester.tap(find.text('Add appliance').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Add an appliance'), findsOneWidget);
+    await tester.tap(find.text('Ceiling fan'));
+    await tester.pumpAndSettle();
+    expect(find.text('About 24.0 kWh a month'), findsOneWidget); // 80 W x 10 h x 30 / 1000
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add an appliance'), findsNothing);
     await tester.tap(find.text('Breakdown'));
     await tester.pumpAndSettle();
     expect(find.text('Appliance breakdown'), findsOneWidget);
@@ -131,6 +155,8 @@ void main() {
   testWidgets('bottom navigation on a phone, navigation rail on a wide screen', (tester) async {
     await startApp(tester, household: 1, size: const Size(400, 800));
     expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.byTooltip('Settings'), findsOneWidget); // in the top bar
     expect(find.byType(NavigationRail), findsNothing);
 
     await startApp(tester, household: 1, size: const Size(1200, 800));

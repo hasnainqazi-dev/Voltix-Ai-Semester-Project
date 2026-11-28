@@ -15,12 +15,12 @@ class Appliance {
   double get unitsPerMonth => monthlyUnits ?? watts * hoursPerDay * 30 / 1000;
 
   factory Appliance.fromJson(Json json) => Appliance(
-        id: asIntOrNull(json['id']),
-        name: asString(json['name'], 'Appliance'),
-        watts: asDouble(json['watts']),
-        hoursPerDay: asDouble(json['hours_per_day']),
-        monthlyUnits: asDoubleOrNull(json['monthly_units']),
-      );
+    id: asIntOrNull(json['id']),
+    name: asString(json['name'], 'Appliance'),
+    watts: asDouble(json['watts']),
+    hoursPerDay: asDouble(json['hours_per_day']),
+    monthlyUnits: asDoubleOrNull(json['monthly_units']),
+  );
 }
 
 /// One row of the appliance breakdown.
@@ -42,13 +42,13 @@ class BreakdownRow {
   final double cost;
 
   factory BreakdownRow.fromJson(Json json) => BreakdownRow(
-        name: asString(json['name'], 'Appliance'),
-        watts: asDouble(json['watts']),
-        hoursPerDay: asDouble(json['hours_per_day']),
-        monthlyUnits: asDouble(json['monthly_units']),
-        sharePercent: asDouble(json['share_percent']),
-        cost: asDouble(json['cost']),
-      );
+    name: asString(json['name'], 'Appliance'),
+    watts: asDouble(json['watts']),
+    hoursPerDay: asDouble(json['hours_per_day']),
+    monthlyUnits: asDouble(json['monthly_units']),
+    sharePercent: asDouble(json['share_percent']),
+    cost: asDouble(json['cost']),
+  );
 }
 
 /// GET /households/{id}/appliances/breakdown
@@ -70,11 +70,11 @@ class ApplianceBreakdown {
   final String? note;
 
   factory ApplianceBreakdown.fromJson(Json json) => ApplianceBreakdown(
-        days: asInt(json['days'], 30),
-        rows: asJsonList(json['appliances']).map(BreakdownRow.fromJson).toList(),
-        totalUnits: asDouble(json['total_units']),
-        slab: asInt(json['slab'], 1),
-        totalBill: asDouble(json['total_bill']),
-        note: asStringOrNull(json['note']),
-      );
+    days: asInt(json['days'], 30),
+    rows: asJsonList(json['appliances']).map(BreakdownRow.fromJson).toList(),
+    totalUnits: asDouble(json['total_units']),
+    slab: asInt(json['slab'], 1),
+    totalBill: asDouble(json['total_bill']),
+    note: asStringOrNull(json['note']),
+  );
 }

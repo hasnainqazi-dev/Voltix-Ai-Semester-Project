@@ -36,10 +36,12 @@ void main() {
     expect(insights.tips, isNotEmpty);
 
     // ignore: avoid_print
-    print('Live API ${api.baseUrl}: ${demo.name}, ${bill.month} so far ${bill.unitsSoFar} kWh / Rs ${bill.bill.total}; '
-        'forecast ${forecast.projectedTotal} kWh (${forecast.method}); slab ${slab.slab}, '
-        'second opinion ${slab.secondOpinion.slab}; cluster ${insights.cluster.name}; '
-        'tips ${insights.tips.map((t) => t.id).toList()}');
+    print(
+      'Live API ${api.baseUrl}: ${demo.name}, ${bill.month} so far ${bill.unitsSoFar} kWh / Rs ${bill.bill.total}; '
+      'forecast ${forecast.projectedTotal} kWh (${forecast.method}); slab ${slab.slab}, '
+      'second opinion ${slab.secondOpinion.slab}; cluster ${insights.cluster.name}; '
+      'tips ${insights.tips.map((t) => t.id).toList()}',
+    );
   }, skip: skip);
 
   test('a bad reading comes back as a readable 400', () async {
@@ -47,9 +49,11 @@ void main() {
     final demo = (await api.households()).firstWhere((h) => h.name.startsWith('Demo household'));
     await expectLater(
       api.addReading(demo.id, DateTime(2013, 11, 16), -1),
-      throwsA(isA<ApiException>()
-          .having((e) => e.statusCode, 'statusCode', 400)
-          .having((e) => e.message, 'message', contains('cannot be negative'))),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.statusCode, 'statusCode', 400)
+            .having((e) => e.message, 'message', contains('cannot be negative')),
+      ),
     );
   }, skip: skip);
 }

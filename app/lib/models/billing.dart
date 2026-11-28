@@ -10,11 +10,11 @@ class SlabLine {
   final double amount;
 
   factory SlabLine.fromJson(Json json) => SlabLine(
-        slab: asInt(json['slab']),
-        units: asDouble(json['units']),
-        rate: asDouble(json['rate']),
-        amount: asDouble(json['amount']),
-      );
+    slab: asInt(json['slab']),
+    units: asDouble(json['units']),
+    rate: asDouble(json['rate']),
+    amount: asDouble(json['amount']),
+  );
 }
 
 /// The bill breakdown from WattWise.calculate_bill (the `bill` part of GET .../bill).
@@ -50,20 +50,20 @@ class BillBreakdown {
   final double? nextSlabRate; // null in the last slab
 
   factory BillBreakdown.fromJson(Json json) => BillBreakdown(
-        units: asDouble(json['units']),
-        slab: asInt(json['slab'], 1),
-        slabs: asJsonList(json['slabs']).map(SlabLine.fromJson).toList(),
-        energyCharge: asDouble(json['energy_charge']),
-        fixedCharge: asDouble(json['fixed_charge']),
-        tax: asDouble(json['tax']),
-        total: asDouble(json['total']),
-        slabRate: asDouble(json['slab_rate']),
-        atSlabLimit: asBool(json['at_slab_limit']),
-        slabLimit: asDoubleOrNull(json['slab_limit']),
-        unitsToNextSlab: asDoubleOrNull(json['units_to_next_slab']),
-        nextSlab: asIntOrNull(json['next_slab']),
-        nextSlabRate: asDoubleOrNull(json['next_slab_rate']),
-      );
+    units: asDouble(json['units']),
+    slab: asInt(json['slab'], 1),
+    slabs: asJsonList(json['slabs']).map(SlabLine.fromJson).toList(),
+    energyCharge: asDouble(json['energy_charge']),
+    fixedCharge: asDouble(json['fixed_charge']),
+    tax: asDouble(json['tax']),
+    total: asDouble(json['total']),
+    slabRate: asDouble(json['slab_rate']),
+    atSlabLimit: asBool(json['at_slab_limit']),
+    slabLimit: asDoubleOrNull(json['slab_limit']),
+    unitsToNextSlab: asDoubleOrNull(json['units_to_next_slab']),
+    nextSlab: asIntOrNull(json['next_slab']),
+    nextSlabRate: asDoubleOrNull(json['next_slab_rate']),
+  );
 }
 
 /// GET /households/{id}/bill?month=YYYY-MM
@@ -89,13 +89,13 @@ class MonthBill {
   final String? note;
 
   factory MonthBill.fromJson(Json json) => MonthBill(
-        month: asString(json['month']),
-        daysRecorded: asInt(json['days_recorded']),
-        daysInMonth: asInt(json['days_in_month'], 30),
-        missingDates: asStringList(json['missing_dates']),
-        unitsSoFar: asDouble(json['units_so_far']),
-        bill: BillBreakdown.fromJson(asJson(json['bill'])),
-        lastReading: asDate(json['last_reading']),
-        note: asStringOrNull(json['note']),
-      );
+    month: asString(json['month']),
+    daysRecorded: asInt(json['days_recorded']),
+    daysInMonth: asInt(json['days_in_month'], 30),
+    missingDates: asStringList(json['missing_dates']),
+    unitsSoFar: asDouble(json['units_so_far']),
+    bill: BillBreakdown.fromJson(asJson(json['bill'])),
+    lastReading: asDate(json['last_reading']),
+    note: asStringOrNull(json['note']),
+  );
 }

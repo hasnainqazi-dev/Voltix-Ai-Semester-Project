@@ -141,7 +141,12 @@ void main() {
     expect(() => Forecast.fromJson({'method': null, 'daily_forecasts': 'oops'}), returnsNormally);
     expect(() => SlabWarning.fromJson({}), returnsNormally);
     expect(() => Analysis.fromJson({'chart': 5}), returnsNormally);
-    expect(() => Insights.fromJson({'tips': [null, 3]}), returnsNormally);
+    expect(
+      () => Insights.fromJson({
+        'tips': [null, 3],
+      }),
+      returnsNormally,
+    );
     expect(Forecast.fromJson({}).dailyForecasts, isEmpty);
     expect(asDouble('7.5'), 7.5);
     expect(asInt(3.6), 4);

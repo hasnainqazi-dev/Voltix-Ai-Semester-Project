@@ -17,18 +17,18 @@ class WattWiseApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => SettingsProvider(httpClient: httpClient)..load()),
-          ChangeNotifierProxyProvider<SettingsProvider, HouseholdDataProvider>(
-            create: (_) => HouseholdDataProvider(),
-            update: (_, settings, data) => (data ?? HouseholdDataProvider())..attach(settings.api, settings.householdId),
-          ),
-        ],
-        child: MaterialApp(
-          title: 'WattWise',
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(),
-          home: const HomeShell(),
-        ),
-      );
+    providers: [
+      ChangeNotifierProvider(create: (_) => SettingsProvider(httpClient: httpClient)..load()),
+      ChangeNotifierProxyProvider<SettingsProvider, HouseholdDataProvider>(
+        create: (_) => HouseholdDataProvider(),
+        update: (_, settings, data) => (data ?? HouseholdDataProvider())..attach(settings.api, settings.householdId),
+      ),
+    ],
+    child: MaterialApp(
+      title: 'WattWise',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      home: const HomeShell(),
+    ),
+  );
 }

@@ -21,6 +21,8 @@ class Format {
   static String percent(double? value) => value == null ? '-' : '${value.toStringAsFixed(1)}%';
   static String date(DateTime? value) => value == null ? '-' : _date.format(value);
   static String shortDate(DateTime? value) => value == null ? '-' : _shortDate.format(value);
+  static String weekday(DateTime? value) => value == null ? '-' : _weekday.format(value);
+  static final _weekday = DateFormat('EEE');
 
   /// "2013-11" -> "Nov 2013" (returns the input if it is not YYYY-MM).
   static String month(String value, {bool short = false}) {
@@ -28,6 +30,9 @@ class Format {
     if (date == null) return value;
     return short ? _shortMonth.format(date) : _month.format(date);
   }
+
+  /// A date's month in the API's format: 2013-11-15 -> "2013-11".
+  static String apiMonth(DateTime value) => '${value.year}-${value.month.toString().padLeft(2, '0')}';
 
   /// "low" -> "Low".
   static String capitalize(String value) => value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);

@@ -11,10 +11,10 @@ class ClusterInfo {
   bool get hasCluster => cluster != null && name != null;
 
   factory ClusterInfo.fromJson(Json json) => ClusterInfo(
-        cluster: asIntOrNull(json['cluster']),
-        name: asStringOrNull(json['cluster_name']),
-        reason: asStringOrNull(json['reason']),
-      );
+    cluster: asIntOrNull(json['cluster']),
+    name: asStringOrNull(json['cluster_name']),
+    reason: asStringOrNull(json['reason']),
+  );
 }
 
 /// One day checked by WattWise.is_unusual.
@@ -36,13 +36,13 @@ class UnusualDay {
   final bool isUnusual;
 
   factory UnusualDay.fromJson(Json json) => UnusualDay(
-        date: asDate(json['date']),
-        actualKwh: asDouble(json['actual_kwh']),
-        predictedKwh: asDouble(json['predicted_kwh']),
-        differenceKwh: asDouble(json['difference_kwh']),
-        thresholdKwh: asDouble(json['threshold_kwh']),
-        isUnusual: asBool(json['is_unusual']),
-      );
+    date: asDate(json['date']),
+    actualKwh: asDouble(json['actual_kwh']),
+    predictedKwh: asDouble(json['predicted_kwh']),
+    differenceKwh: asDouble(json['difference_kwh']),
+    thresholdKwh: asDouble(json['threshold_kwh']),
+    isUnusual: asBool(json['is_unusual']),
+  );
 }
 
 class UnusualSummary {
@@ -59,11 +59,11 @@ class UnusualSummary {
   final List<UnusualDay> alerts;
 
   factory UnusualSummary.fromJson(Json json) => UnusualSummary(
-        checkedDays: asInt(json['checked_days']),
-        skippedDays: asInt(json['skipped_days']),
-        thresholdKwh: asDouble(json['threshold_kwh']),
-        alerts: asJsonList(json['alerts']).map(UnusualDay.fromJson).toList(),
-      );
+    checkedDays: asInt(json['checked_days']),
+    skippedDays: asInt(json['skipped_days']),
+    thresholdKwh: asDouble(json['threshold_kwh']),
+    alerts: asJsonList(json['alerts']).map(UnusualDay.fromJson).toList(),
+  );
 }
 
 class Tip {
@@ -85,9 +85,9 @@ class Insights {
   final List<String> notes;
 
   factory Insights.fromJson(Json json) => Insights(
-        cluster: ClusterInfo.fromJson(asJson(json['cluster'])),
-        unusual: UnusualSummary.fromJson(asJson(json['unusual_days'])),
-        tips: asJsonList(json['tips']).map(Tip.fromJson).where((tip) => tip.message.isNotEmpty).toList(),
-        notes: asStringList(json['notes']),
-      );
+    cluster: ClusterInfo.fromJson(asJson(json['cluster'])),
+    unusual: UnusualSummary.fromJson(asJson(json['unusual_days'])),
+    tips: asJsonList(json['tips']).map(Tip.fromJson).where((tip) => tip.message.isNotEmpty).toList(),
+    notes: asStringList(json['notes']),
+  );
 }

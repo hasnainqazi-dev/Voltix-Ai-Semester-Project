@@ -18,12 +18,12 @@ class MonthTotal {
   final bool complete;
 
   factory MonthTotal.fromJson(Json json) => MonthTotal(
-        month: asString(json['month']),
-        units: asDouble(json['units']),
-        daysRecorded: asInt(json['days_recorded']),
-        daysInMonth: asInt(json['days_in_month'], 30),
-        complete: asBool(json['complete']),
-      );
+    month: asString(json['month']),
+    units: asDouble(json['units']),
+    daysRecorded: asInt(json['days_recorded']),
+    daysInMonth: asInt(json['days_in_month'], 30),
+    complete: asBool(json['complete']),
+  );
 }
 
 /// A month and its units (highest / lowest month).

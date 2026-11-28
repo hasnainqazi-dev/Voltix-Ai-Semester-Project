@@ -44,24 +44,24 @@ class Forecast {
   bool get usedSimpleProjection => method == 'simple_projection';
 
   String get methodLabel => switch (method) {
-        'linear_regression' => 'Linear Regression forecast',
-        'simple_projection' => 'Simple projection (average so far x days in month)',
-        _ => method,
-      };
+    'linear_regression' => 'Linear Regression forecast',
+    'simple_projection' => 'Simple projection (average so far x days in month)',
+    _ => method,
+  };
 
   factory Forecast.fromJson(Json json) => Forecast(
-        month: asString(json['month']),
-        daysElapsed: asInt(json['days_elapsed']),
-        daysInMonth: asInt(json['days_in_month'], 30),
-        daysRemaining: asInt(json['days_remaining']),
-        unitsSoFar: asDouble(json['units_so_far']),
-        forecastRemaining: asDouble(json['forecast_remaining']),
-        projectedTotal: asDouble(json['projected_total']),
-        method: asString(json['method'], 'unknown'),
-        dailyForecasts: asJsonList(json['daily_forecasts']).map(DailyValue.fromJson).toList(),
-        cutoffDate: asDate(json['cutoff_date']),
-        note: asStringOrNull(json['note']),
-      );
+    month: asString(json['month']),
+    daysElapsed: asInt(json['days_elapsed']),
+    daysInMonth: asInt(json['days_in_month'], 30),
+    daysRemaining: asInt(json['days_remaining']),
+    unitsSoFar: asDouble(json['units_so_far']),
+    forecastRemaining: asDouble(json['forecast_remaining']),
+    projectedTotal: asDouble(json['projected_total']),
+    method: asString(json['method'], 'unknown'),
+    dailyForecasts: asJsonList(json['daily_forecasts']).map(DailyValue.fromJson).toList(),
+    cutoffDate: asDate(json['cutoff_date']),
+    note: asStringOrNull(json['note']),
+  );
 }
 
 /// The slab classifier's answer inside a slab warning.
@@ -74,11 +74,11 @@ class SecondOpinion {
   final String? note;
 
   factory SecondOpinion.fromJson(Json json) => SecondOpinion(
-        slab: asIntOrNull(json['slab']),
-        model: asString(json['model'], 'classifier'),
-        agrees: asBool(json['agrees'], true),
-        note: asStringOrNull(json['note']),
-      );
+    slab: asIntOrNull(json['slab']),
+    model: asString(json['model'], 'classifier'),
+    agrees: asBool(json['agrees'], true),
+    note: asStringOrNull(json['note']),
+  );
 }
 
 /// GET /households/{id}/slab-warning
@@ -118,19 +118,19 @@ class SlabWarning {
   bool get inLastSlab => nextSlab == null;
 
   factory SlabWarning.fromJson(Json json) => SlabWarning(
-        daysRemaining: asInt(json['days_remaining']),
-        unitsSoFar: asDouble(json['units_so_far']),
-        projectedTotal: asDouble(json['projected_total']),
-        method: asString(json['method'], 'unknown'),
-        slab: asInt(json['slab'], 1),
-        slabRate: asDouble(json['slab_rate']),
-        atSlabLimit: asBool(json['at_slab_limit']),
-        projectedBill: asDouble(json['projected_bill']),
-        secondOpinion: SecondOpinion.fromJson(asJson(json['second_opinion'])),
-        cutoffDate: asDate(json['cutoff_date']),
-        forecastNote: asStringOrNull(json['forecast_note']),
-        unitsToNextSlab: asDoubleOrNull(json['units_to_next_slab']),
-        nextSlab: asIntOrNull(json['next_slab']),
-        nextSlabRate: asDoubleOrNull(json['next_slab_rate']),
-      );
+    daysRemaining: asInt(json['days_remaining']),
+    unitsSoFar: asDouble(json['units_so_far']),
+    projectedTotal: asDouble(json['projected_total']),
+    method: asString(json['method'], 'unknown'),
+    slab: asInt(json['slab'], 1),
+    slabRate: asDouble(json['slab_rate']),
+    atSlabLimit: asBool(json['at_slab_limit']),
+    projectedBill: asDouble(json['projected_bill']),
+    secondOpinion: SecondOpinion.fromJson(asJson(json['second_opinion'])),
+    cutoffDate: asDate(json['cutoff_date']),
+    forecastNote: asStringOrNull(json['forecast_note']),
+    unitsToNextSlab: asDoubleOrNull(json['units_to_next_slab']),
+    nextSlab: asIntOrNull(json['next_slab']),
+    nextSlabRate: asDoubleOrNull(json['next_slab_rate']),
+  );
 }

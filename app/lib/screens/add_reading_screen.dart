@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -57,13 +59,14 @@ class _AddReadingState extends State<_AddReading> {
     super.dispose();
   }
 
+  static DateTime get _today => DateUtils.dateOnly(DateTime.now());
+
   /// The day after the last reading (if that is not in the future), otherwise today.
   static DateTime _suggestedDate(Household? household) {
-    final today = DateUtils.dateOnly(DateTime.now());
     final last = household?.lastDate;
-    if (last == null) return today;
+    if (last == null) return _today;
     final next = DateUtils.dateOnly(last.add(const Duration(days: 1)));
-    return next.isAfter(today) ? today : next;
+    return next.isAfter(_today) ? _today : next;
   }
 
   Future<void> _pickDate() async {
@@ -71,7 +74,7 @@ class _AddReadingState extends State<_AddReading> {
       context: context,
       initialDate: _date,
       firstDate: DateTime(2000),
-      lastDate: DateUtils.dateOnly(DateTime.now()),
+      lastDate: _today,
       helpText: 'Day of the reading',
     );
     if (picked != null) setState(() => _date = picked);
@@ -88,10 +91,14 @@ class _AddReadingState extends State<_AddReading> {
     try {
       final result = await data.addReading(_date, kwh);
       await settings.refreshHouseholds(); // reading count and last date
-      messenger.showSnackBar(SnackBar(
-        content: Text('Saved ${Format.units(kwh)} for ${Format.date(_date)}. '
-            'The household now has ${result.totalReadings} readings.'),
-      ));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Saved ${Format.units(kwh)} for ${Format.date(_date)}. '
+            'The household now has ${result.totalReadings} readings.',
+          ),
+        ),
+      );
       setState(() {
         _kwh.clear();
         _date = _suggestedDate(settings.selectedHousehold);
@@ -107,65 +114,150 @@ class _AddReadingState extends State<_AddReading> {
   Widget build(BuildContext context) {
     final data = context.watch<HouseholdDataProvider>();
     final household = context.watch<SettingsProvider>().selectedHousehold;
+    final form = _formCard(household);
+    final recent = _recentCard(data, household);
 
     return ScreenBody(
       onRefresh: () => data.loadAnalysis(force: true),
-      maxWidth: 640,
       children: [
-        SectionCard(
-          title: 'New daily reading',
-          icon: Icons.edit_calendar_outlined,
-          child: Form(
-            key: _formKey,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              InkWell(
-                onTap: _pickDate,
-                borderRadius: BorderRadius.circular(4),
-                child: InputDecorator(
-                  decoration: const InputDecoration(labelText: 'Date', suffixIcon: Icon(Icons.calendar_today)),
-                  child: Text(Format.date(_date)),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('kwh-field'),
-                controller: _kwh,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Units used (kWh)', hintText: 'for example 9.5'),
-                validator: validateKwh,
-                onFieldSubmitted: (_) => _save(),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Saving a day that already has a reading replaces it.',
-                style: TextStyle(color: AppColors.muted, fontSize: 13),
-              ),
-              if (_apiError != null) ...[const SizedBox(height: 12), InfoBanner.error(text: _apiError!)],
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: _saving
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.save_outlined),
-                label: Text(_saving ? 'Saving...' : 'Save reading'),
-              ),
-            ]),
-          ),
-        ),
-        SectionCard(
-          title: 'Recent readings',
-          icon: Icons.history,
-          child: household != null && !household.hasReadings
-              ? const Text('No readings yet.', style: TextStyle(color: AppColors.muted))
-              : LoadableView<Analysis>(
-                  value: data.analysis,
-                  onRetry: () => data.loadAnalysis(force: true),
-                  builder: (context, analysis) => _RecentList(readings: analysis.daily.reversed.take(10).toList()),
-                ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < 860) {
+              return Column(
+                children: [
+                  form,
+                  const SizedBox(height: AppSizes.gap),
+                  recent,
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 5, child: form),
+                const SizedBox(width: AppSizes.gap),
+                Expanded(flex: 4, child: recent),
+              ],
+            );
+          },
         ),
       ],
     );
   }
+
+  Widget _formCard(Household? household) {
+    final suggested = _suggestedDate(household);
+    final yesterday = _today.subtract(const Duration(days: 1));
+    final quickDates = <String, DateTime>{
+      'Today': _today,
+      'Yesterday': yesterday,
+      if (!DateUtils.isSameDay(suggested, _today) && !DateUtils.isSameDay(suggested, yesterday))
+        'Next day (${Format.shortDate(suggested)})': suggested,
+    };
+
+    return SectionCard(
+      title: 'New daily reading',
+      subtitle: 'Units used on one day, from your meter',
+      icon: Icons.edit_calendar_rounded,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Date', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final entry in quickDates.entries)
+                  ChoiceChip(
+                    label: Text(entry.key),
+                    selected: DateUtils.isSameDay(_date, entry.value),
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _date = entry.value),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            InkWell(
+              onTap: _pickDate,
+              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+              child: InputDecorator(
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.event_rounded),
+                  suffixIcon: Icon(Icons.expand_more_rounded),
+                ),
+                child: Text(Format.date(_date), style: const TextStyle(fontWeight: FontWeight.w600)),
+              ),
+            ),
+            const SizedBox(height: 20),
+            TextFormField(
+              key: const Key('kwh-field'),
+              controller: _kwh,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, fontFeatures: tabularFigures),
+              decoration: const InputDecoration(
+                labelText: 'Units used (kWh)',
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                hintText: '0.0',
+                suffixText: 'kWh',
+                suffixStyle: TextStyle(fontSize: 16, color: AppColors.muted, fontWeight: FontWeight.w600),
+                prefixIcon: Icon(Icons.bolt_rounded, color: AppColors.amber),
+              ),
+              validator: validateKwh,
+              onFieldSubmitted: (_) => _save(),
+            ),
+            const SizedBox(height: 8),
+            const Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: 15, color: AppColors.subtle),
+                SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Saving a day that already has a reading replaces it.',
+                    style: TextStyle(color: AppColors.muted, fontSize: 12.5),
+                  ),
+                ),
+              ],
+            ),
+            if (_apiError != null) ...[const SizedBox(height: 12), InfoBanner.error(text: _apiError!)],
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: _saving ? null : _save,
+              icon: _saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Icon(Icons.check_rounded),
+              label: Text(_saving ? 'Saving...' : 'Save reading'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _recentCard(HouseholdDataProvider data, Household? household) => SectionCard(
+    title: 'Recent readings',
+    subtitle: household == null || !household.hasReadings ? null : '${household.readingCount} readings in total',
+    icon: Icons.history_rounded,
+    child: household != null && !household.hasReadings
+        ? const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              'No readings yet. Your first reading will appear here.',
+              style: TextStyle(color: AppColors.muted),
+            ),
+          )
+        : LoadableView<Analysis>(
+            value: data.analysis,
+            onRetry: () => data.loadAnalysis(force: true),
+            builder: (context, analysis) => _RecentList(readings: analysis.daily.reversed.take(10).toList()),
+          ),
+  );
 }
 
 class _RecentList extends StatelessWidget {
@@ -176,15 +268,52 @@ class _RecentList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (readings.isEmpty) return const Text('No readings yet.', style: TextStyle(color: AppColors.muted));
-    return Column(children: [
-      for (final reading in readings)
-        ListTile(
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.bolt, color: AppColors.amber),
-          title: Text(Format.date(reading.date)),
-          trailing: Text(Format.units(reading.kwh), style: const TextStyle(fontWeight: FontWeight.w600)),
-        ),
-    ]);
+    final highest = readings.map((reading) => reading.kwh).fold<double>(0, math.max);
+    return Column(
+      children: [
+        for (final reading in readings)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 40,
+                  child: Text(
+                    Format.weekday(reading.date),
+                    style: const TextStyle(color: AppColors.subtle, fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                SizedBox(
+                  width: 96,
+                  child: Text(
+                    '${reading.date.day} ${Format.month(Format.apiMonth(reading.date), short: true)}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: highest <= 0 ? 0 : reading.kwh / highest,
+                      minHeight: 6,
+                      color: AppColors.teal,
+                      backgroundColor: AppColors.tealLight,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 72,
+                  child: Text(
+                    Format.units(reading.kwh),
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontFeatures: tabularFigures),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }

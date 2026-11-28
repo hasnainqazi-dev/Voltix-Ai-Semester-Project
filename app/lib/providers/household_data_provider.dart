@@ -71,11 +71,10 @@ class HouseholdDataProvider extends ChangeNotifier {
   }
 
   Future<void> loadDashboard({bool force = false}) => Future.wait([
-        if (force || bill.isIdle) _load(() => bill, (v) => bill = v, (api, id) => api.bill(id)),
-        if (force || forecast.isIdle) _load(() => forecast, (v) => forecast = v, (api, id) => api.forecast(id)),
-        if (force || slabWarning.isIdle)
-          _load(() => slabWarning, (v) => slabWarning = v, (api, id) => api.slabWarning(id)),
-      ]);
+    if (force || bill.isIdle) _load(() => bill, (v) => bill = v, (api, id) => api.bill(id)),
+    if (force || forecast.isIdle) _load(() => forecast, (v) => forecast = v, (api, id) => api.forecast(id)),
+    if (force || slabWarning.isIdle) _load(() => slabWarning, (v) => slabWarning = v, (api, id) => api.slabWarning(id)),
+  ]);
 
   Future<void> loadAnalysis({bool force = false}) async {
     if (force || analysis.isIdle) {
