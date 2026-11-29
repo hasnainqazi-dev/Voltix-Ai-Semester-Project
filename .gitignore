@@ -15,3 +15,7 @@ course_project/data/**
 
 # API database (made by the API and api/seed_demo.py)
 api/*.db
+
+# Web app dependencies and build output
+web/node_modules/
+web/dist/
