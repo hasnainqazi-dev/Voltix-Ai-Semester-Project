@@ -13,7 +13,7 @@ What the project does not do, or does only partly, and why. Numbers are from `re
 ## Models
 
 6. **The forecast beats "same as yesterday" only modestly** in London (MAE 1.998 vs 2.290) and **not at all on MAE in Pakistan** (3.474 vs 3.439).
-7. **The simple rule beats two of the models:** month-end projection MAE 22.58 (model) vs 21.57 (average so far x days in month), and slab accuracy 0.831 (SVM) vs 0.843 (slab of the simple projection). The classifier is therefore only a "second opinion" in the app.
+7. **The simple rule beats two of the models:** month-end projection MAE 22.58 (model) vs 21.57 (average so far x days in month), with the right slab in 80.8% (model) vs 82.2% (rule) of months, and slab accuracy 0.831 (SVM) vs 0.843 (slab of the simple projection). The model projection is kept only for its lower RMSE (fewer very large errors), and the classifier is only a "second opinion" in the app.
 8. **Per-house retraining failed in Pakistan** (0 of 41 houses beat the baseline): 60 summer days are not enough to learn a house's whole year.
 9. **Linear Regression cannot capture seasons by itself.** It only sees the last 7 days; temperature and month were tested and did not help, so they were left out.
 10. **One fixed unusual-day threshold (8.87 kWh)** is easier for heavy users to cross than for light users; a per-household threshold would be fairer.

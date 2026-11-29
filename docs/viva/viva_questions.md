@@ -44,6 +44,9 @@ It is simple, fast, explainable (each coefficient has a meaning) and from the co
 **12. How is the month-end total forecast?**
 Units used so far this month, plus a day-by-day forecast for the remaining days, where each forecast is fed back as "yesterday" for the next day. The same method gives the 7-day forecast.
 
+**12a. Why use the model projection and not the simple rule "average so far x days in month"?**
+On 1,200 test household-months (cut-off day 15) the model has a much lower RMSE (47.2 vs 69.0 units) and a higher R2 (0.97 vs 0.93), so it makes fewer very large errors, which matter most for the rupee estimate. But the simple rule is slightly better on MAE (21.57 vs 22.58) and on slab accuracy (right slab 82.2% vs 80.8%). So we keep the model for the month-end and rupee estimate, and report the simple rule honestly as a strong baseline for slab warnings. This comparison used the test months, so it is not a fully held-out result.
+
 **13. How does the slab warning work?**
 The main slab is the slab of the forecast month-end total, with units left before the next slab, its rate and the projected bill. A slab classifier (SVM) gives a second opinion from units so far, days elapsed and the simple projection.
 
@@ -51,7 +54,7 @@ The main slab is the slab of the forecast month-end total, with units left befor
 Logistic Regression, KNN, Decision Tree and SVM with 5-fold cross-validation grouped by household (CV accuracy 0.817, 0.830, 0.823, 0.819). SVM was chosen for the best macro recall, which matters because the expensive high slabs are rare.
 
 **15. Does the classifier beat a simple rule?**
-No. The rule "slab of the simple projection" gets 0.843 accuracy vs 0.831 for the SVM. That is why the app shows the forecast's slab as the answer and the classifier only as a second opinion. Reporting this honestly is part of the evaluation.
+No. The rule "slab of the simple projection" gets 0.843 accuracy vs 0.831 for the SVM, so the classifier is shown only as a second opinion. The app's main slab comes from the forecast, but in notebook 03 that was not better than the simple rule either (right slab 80.8% vs 82.2%). Reporting this honestly is part of the evaluation.
 
 **16. How did you choose k for K-Means?**
 With the elbow plot and silhouette scores for k = 2 to 8 on scaled 48-slot profiles. k = 3 (silhouette 0.416) gives clear low / medium / high groups; k = 2 (0.455) and k = 4 (0.445) score slightly higher, but k = 2 is too coarse and k = 4 only splits off 8 night-heating homes.

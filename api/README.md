@@ -146,7 +146,7 @@ Forecast for each of the next `days` days (1 to 31, default 7) after the cut-off
 
 ### `GET /households/<id>/slab-warning[?cutoff=YYYY-MM-DD]`
 
-From `WattWise.predict_slab`. `slab` is the slab of the forecast month-end total; `second_opinion` is the slab classifier (SVM). They can disagree: the classifier was less accurate than the simple rule in notebook 04, so the app should show `slab` first.
+From `WattWise.predict_slab`. `slab` is the slab of the forecast month-end total; `second_opinion` is the slab classifier (SVM). They can disagree: the classifier was less accurate than the simple rule in notebook 04 (0.831 vs 0.843), so the app should show `slab` first. Note that `slab` is not more accurate than the simple rule either: in notebook 03 the model projection gave the right slab in 80.8% of months and the average-so-far rule in 82.2%.
 
 ```json
 {"household_id": 1, "cutoff_date": "2013-11-15", "days_remaining": 15, "units_so_far": 47.346,

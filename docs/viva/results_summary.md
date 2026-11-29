@@ -31,12 +31,12 @@ Features: `lag_1`, `lag_7`, `rolling_mean_7`, day of week (one-hot), `is_holiday
 
 1,200 household-months, cut-off on day 15.
 
-| Method | MAE (units/month) |
-|---|---|
-| Linear Regression, day by day to month end | 22.58 |
-| Simple rule: average so far x days in month | **21.57** |
+| Method | MAE (units/month) | RMSE | R2 | Right slab |
+|---|---|---|---|---|
+| Linear Regression, day by day to month end | 22.58 | **47.24** | **0.97** | 80.8% |
+| Simple rule: average so far x days in month | **21.57** | 69.02 | 0.93 | **82.2%** |
 
-**Honest result: the simple rule is slightly better on MAE** (the model has lower RMSE, 47.2 vs 69.0, so it makes fewer very large errors; notebook 03 keeps the model for that reason, because a big projection error gives a wrong slab warning). The app still uses the model's projection, and falls back to the simple rule when there are fewer than 7 days of history.
+**Honest result: the model has a much lower RMSE (47.2 vs 69.0), so it makes fewer very large errors, but the simple rule is slightly better on MAE and on slab accuracy** (right slab in 82.2% of months vs 80.8%). The model is kept for the month-end and rupee estimate, where large errors matter most. For slab warnings the simple rule is a strong baseline, and we report it as such. This comparison used the test months, so it is not a fully held-out result. The app uses the model's projection, and falls back to the simple rule when there are fewer than 7 days of history.
 
 Bill error at day 15 (notebook 06): MAE Rs 528 on an average bill of Rs 5,441 (9.7%), median error Rs 176, same slab as the real bill in 80.8% of months; best case Rs 231 (4.2%).
 
@@ -58,7 +58,7 @@ Bill error at day 15 (notebook 06): MAE Rs 528 on an average bill of Rs 5,441 (9
 | Within one slab | 0.994 |
 | Rule baseline (slab of the simple projection) | **0.843** |
 
-**Honest result: the simple rule beats the classifier** (0.843 vs 0.831). That is why the app's main slab comes from the forecast and the classifier is shown only as a "second opinion".
+**Honest result: the simple rule beats the classifier** (0.843 vs 0.831), so the classifier is shown only as a "second opinion". The app's main slab comes from the forecast's month-end total, but that is not more accurate than the simple rule either (80.8% vs 82.2% right slab in notebook 03, section 2 above).
 
 ## 4. Household clustering - K-Means (notebook 05)
 
