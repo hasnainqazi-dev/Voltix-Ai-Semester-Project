@@ -1,6 +1,6 @@
 # WattWise - Results summary
 
-All numbers come from `course_project/data/processed/evaluation_summary.csv` and the notebook outputs (notebooks 01 to 07, re-run from scratch on 28 Nov 2026 with identical results). `random_state=42` everywhere. Bill amounts use the **placeholder** tariff in `course_project/tariffs/pk_tariff.csv`, so rupee figures will change when the real rates are added; kWh figures will not.
+All numbers come from `course_project/data/processed/evaluation_summary.csv` and the notebook outputs (notebooks 01 to 07, re-run from scratch on 29 Nov 2026 with identical results). `random_state=42` everywhere. Bill amounts use the **placeholder** tariff in `course_project/tariffs/pk_tariff.csv`, so rupee figures will change when the real rates are added; kWh figures will not.
 
 ## Data (notebook 01)
 
