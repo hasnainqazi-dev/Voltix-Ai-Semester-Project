@@ -1,4 +1,4 @@
-# WattWise - Results summary
+# Voltix - Results summary
 
 All numbers come from `course_project/data/processed/evaluation_summary.csv` and the notebook outputs (notebooks 01 to 07, re-run from scratch on 29 Nov 2026 with identical results). `random_state=42` everywhere. Bill amounts use the **placeholder** tariff in `course_project/tariffs/pk_tariff.csv`, so rupee figures will change when the real rates are added; kWh figures will not.
 
@@ -106,4 +106,4 @@ k = 3 was chosen (elbow plot and three groups that are easy to name), although k
 | Python tests (core and API) | 8 + 20 + 4 + 7 + 21 = 60 tests pass |
 | API smoke test (real HTTP, every endpoint, seeded demo household) | 19 of 19 checks pass |
 | Demo household (MAC000108, 60 days to 15 Nov 2013) | 47.3 kWh / Rs 604.26 so far; forecast 106.5 kWh; slab 2; estimated bill Rs 1,157.36; classifier says slab 1; cluster "low" |
-| Flutter | `flutter analyze`: no issues; `flutter test`: 27 tests pass |
+| Web app (TypeScript) | strict `tsc` type check: no errors; `vitest`: 12 tests pass; every page checked in Chrome against the live API, in light and dark mode and at 375 px wide |

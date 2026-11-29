@@ -1,10 +1,10 @@
-# WattWise API
+# Voltix API
 
-A thin Flask layer over `core.service.WattWise` (in `course_project/core/`). The routes only read the request, call `core`, store data in SQLite and return JSON. All calculations (bills, forecasts, slabs, clusters, unusual days, appliance costs, tips) happen in `core/`.
+A thin Flask layer over `core.service.Voltix` (in `course_project/core/`). The routes only read the request, call `core`, store data in SQLite and return JSON. All calculations (bills, forecasts, slabs, clusters, unusual days, appliance costs, tips) happen in `core/`.
 
 - The models and tariff are loaded **once**, when the app starts.
-- CORS is enabled, so Flutter web (running on another port) can call the API.
-- Data is stored in `api/wattwise.db` (SQLite, not tracked by git). Tables: `households`, `readings`, `appliances` and `profiles` (the optional 48-slot profile used for clustering).
+- CORS is enabled, so the web app can also call the API directly from another address (see `web/README.md`).
+- Data is stored in `api/voltix.db` (SQLite, not tracked by git). Tables: `households`, `readings`, `appliances` and `profiles` (the optional 48-slot profile used for clustering).
 - Dates are ISO strings (`YYYY-MM-DD`), months are `YYYY-MM`.
 - Billing uses `course_project/tariffs/pk_tariff.csv`, which still has **placeholder rates**.
 
@@ -112,7 +112,7 @@ Units recorded in that month and the bill for them. Without `month`, the month o
 
 ### `GET /households/<id>/forecast[?cutoff=YYYY-MM-DD]`
 
-Month-end projection from `WattWise.forecast_month_end`. The cut-off defaults to the latest reading. The month so far and the 7 days before the cut-off must all have readings, otherwise `400` names the missing days.
+Month-end projection from `Voltix.forecast_month_end`. The cut-off defaults to the latest reading. The month so far and the 7 days before the cut-off must all have readings, otherwise `400` names the missing days.
 
 `GET /households/1/forecast` (Linear Regression, 7+ days of history):
 
@@ -135,7 +135,7 @@ Month-end projection from `WattWise.forecast_month_end`. The cut-off defaults to
 
 ### `GET /households/<id>/forecast/next-days[?days=7&cutoff=YYYY-MM-DD]`
 
-Forecast for each of the next `days` days (1 to 31, default 7) after the cut-off, from `WattWise.forecast_next_days`. It uses the same model and day-by-day method as the month-end forecast, but continues into the next month. The 7 days before the cut-off must all have readings; with fewer than 7 days of history, `method` is `simple_average` and `note` says so.
+Forecast for each of the next `days` days (1 to 31, default 7) after the cut-off, from `Voltix.forecast_next_days`. It uses the same model and day-by-day method as the month-end forecast, but continues into the next month. The 7 days before the cut-off must all have readings; with fewer than 7 days of history, `method` is `simple_average` and `note` says so.
 
 ```json
 {"household_id": 1, "cutoff_date": "2013-11-15", "days": 7, "method": "linear_regression", "note": null, "total_kwh": 25.985,
@@ -146,7 +146,7 @@ Forecast for each of the next `days` days (1 to 31, default 7) after the cut-off
 
 ### `GET /households/<id>/slab-warning[?cutoff=YYYY-MM-DD]`
 
-From `WattWise.predict_slab`. `slab` is the slab of the forecast month-end total; `second_opinion` is the slab classifier (SVM). They can disagree: the classifier was less accurate than the simple rule in notebook 04 (0.831 vs 0.843), so the app should show `slab` first. Note that `slab` is not more accurate than the simple rule either: in notebook 03 the model projection gave the right slab in 80.8% of months and the average-so-far rule in 82.2%.
+From `Voltix.predict_slab`. `slab` is the slab of the forecast month-end total; `second_opinion` is the slab classifier (SVM). They can disagree: the classifier was less accurate than the simple rule in notebook 04 (0.831 vs 0.843), so the app should show `slab` first. Note that `slab` is not more accurate than the simple rule either: in notebook 03 the model projection gave the right slab in 80.8% of months and the average-so-far rule in 82.2%.
 
 ```json
 {"household_id": 1, "cutoff_date": "2013-11-15", "days_remaining": 15, "units_so_far": 47.346,
@@ -203,7 +203,7 @@ Monthly totals, average, highest and lowest month, and chart-ready arrays (all m
 ### `GET /households/<id>/insights`
 
 - `cluster`: from the stored profile, or `null` with a `reason` if there is none.
-- `unusual_days`: each of the last 30 readings is checked with `WattWise.is_unusual`. Days without 7 complete days before them are skipped and counted.
+- `unusual_days`: each of the last 30 readings is checked with `Voltix.is_unusual`. Days without 7 complete days before them are skipped and counted.
 - `tips`: rule-based tips from `core/tips.py`. The "use it less" appliance tip skips always-on appliances (refrigerator, fridge, freezer); in the demo the next-largest appliance has only 16% of the units, so there is no appliance tip.
 
 ```json

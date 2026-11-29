@@ -1,4 +1,4 @@
-"""SQLite storage for the WattWise API (standard library sqlite3 only).
+"""SQLite storage for the Voltix API (standard library sqlite3 only).
 
 Tables:
     households (id, name)

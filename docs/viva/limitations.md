@@ -1,4 +1,4 @@
-# WattWise - Limitations
+# Voltix - Limitations
 
 What the project does not do, or does only partly, and why. Numbers are from `results_summary.md`.
 
@@ -32,4 +32,4 @@ What the project does not do, or does only partly, and why. Numbers are from `re
 17. **The API is a development server** (`flask run`) with no login, no HTTPS and one local SQLite file. It is meant for a demo on one computer or a local Wi-Fi, not for real users on the internet.
 18. **Readings are daily kWh values typed in by the user**, not cumulative meter readings, and there is no edit history or delete endpoint (a new reading for the same day replaces the old one).
 19. **The forecast needs every day of the current month and the 7 days before the cut-off.** If a day is missing the API returns a clear error instead of a guess; with fewer than 7 days it uses the simple rule.
-20. **The Android app builds (`flutter build apk --debug` succeeds) but was not run on a device or emulator in this project's checks**; web was tested in Chrome against the live API. The Flutter test runner on Windows sometimes crashes (`flutter_tester` exit code -1073741819), which is a tool problem, not a failing test.
+20. **The web app has no offline mode or user accounts.** It needs the API running, keeps the chosen household only in the browser, and has no way to edit or delete readings and appliances (the API has no such endpoints).

@@ -33,10 +33,10 @@ def is_always_on(name):
 def saving_tips(bill_calculator, slab=None, breakdown=None, unusual_days=(), cluster=None):
     """Return a list of {"id", "message"} tips.
 
-    slab        : result of WattWise.predict_slab (or None)
+    slab        : result of Voltix.predict_slab (or None)
     breakdown   : result of appliance_breakdown (or None)
-    unusual_days: results of WattWise.is_unusual where is_unusual is True
-    cluster     : result of WattWise.assign_cluster (or None)
+    unusual_days: results of Voltix.is_unusual where is_unusual is True
+    cluster     : result of Voltix.assign_cluster (or None)
     """
     tariff = bill_calculator.tariff
     tips = []

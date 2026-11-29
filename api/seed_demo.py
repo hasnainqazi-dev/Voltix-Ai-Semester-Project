@@ -76,8 +76,8 @@ def seed(db_file=DEFAULT_DB_FILE, household="MAC000108", end="2013-11-15", days=
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Create the WattWise demo household.")
-    parser.add_argument("--db", default=str(DEFAULT_DB_FILE), help="SQLite file (default: api/wattwise.db)")
+    parser = argparse.ArgumentParser(description="Create the Voltix demo household.")
+    parser.add_argument("--db", default=str(DEFAULT_DB_FILE), help="SQLite file (default: api/voltix.db)")
     parser.add_argument("--household", default="MAC000108", help="London LCLid to copy")
     parser.add_argument("--end", default="2013-11-15", help="last day to copy (YYYY-MM-DD)")
     parser.add_argument("--days", type=int, default=60, help="number of days to copy")

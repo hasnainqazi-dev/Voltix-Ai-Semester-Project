@@ -1,4 +1,4 @@
-# WattWise - Likely viva questions and short answers
+# Voltix - Likely viva questions and short answers
 
 Numbers are from `results_summary.md`.
 
@@ -96,7 +96,7 @@ Not yet: the rates in `pk_tariff.csv` are placeholders, and the README and the a
 ## API and app
 
 **27. How is the system built?**
-Three layers: `core/` (Python, OOP: Tariff, BillCalculator, the WattWise service), a thin Flask REST API that stores data in SQLite and calls `core`, and a Flutter app (web and Android) that only talks to the API. All calculations happen in `core`, so the notebooks, API and app use the same code.
+Three layers: `core/` (Python, OOP: Tariff, BillCalculator, the Voltix service), a thin Flask REST API that stores data in SQLite and calls `core`, and a TypeScript web app (React) that only talks to the API. All calculations happen in `core`, so the notebooks, API and app use the same code.
 
 **28. How does the API handle bad input?**
 Every check lives in `core` and raises `InputError`, which the API returns as HTTP 400 with a readable message (negative kWh, future dates, repeated dates, missing days, wrong profile length). Unknown households give 404 and unexpected errors a safe 500 without internal details.
@@ -105,4 +105,4 @@ Every check lives in `core` and raises `InputError`, which the API returns as HT
 With fewer than 7 days of history the forecast uses the simple projection and says so. If a needed day is missing, the API refuses with the exact missing dates instead of returning a wrong number.
 
 **30. How did you test the system?**
-60 Python unit tests (billing, service, appliances, tips, API), a smoke test that starts the real API and calls every endpoint on the demo household, Flutter model, API-client and widget tests (including a small-phone layout test), and a browser check of every screen against the live API.
+60 Python unit tests (billing, service, appliances, tips, API), a smoke test that starts the real API and calls every endpoint on the demo household, web app tests for the API client and the input parsing, a strict TypeScript type check, and a browser check of every screen against the live API (light and dark mode, desktop and phone width).

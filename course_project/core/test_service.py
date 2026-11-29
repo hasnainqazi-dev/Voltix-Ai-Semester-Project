@@ -1,4 +1,4 @@
-"""Tests for the WattWise service layer.
+"""Tests for the Voltix service layer.
 
 They use the saved models in models/ and the tariff in tariffs/, but no files
 from data/ (those are not in git), so they run on a fresh clone after the
@@ -15,10 +15,10 @@ import numpy as np
 import pandas as pd
 
 from core.forecast import project_month_end
-from core.service import InputError, WattWise
+from core.service import InputError, Voltix
 from core.slab_features import SLAB_FEATURES, add_slab_features, slab_feature_row
 
-SERVICE = WattWise.load()
+SERVICE = Voltix.load()
 
 
 def days(start, end, kwh=10.0):

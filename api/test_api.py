@@ -1,4 +1,4 @@
-"""Tests for the WattWise API, using the Flask test client and a temporary database.
+"""Tests for the Voltix API, using the Flask test client and a temporary database.
 
 They need the saved models in course_project/models/ but no files from data/.
 Run from the project root:
@@ -11,9 +11,9 @@ from pathlib import Path
 import pandas as pd
 
 from api.app import create_app
-from core.service import WattWise
+from core.service import Voltix
 
-SERVICE = WattWise.load()          # loaded once and shared by every test app
+SERVICE = Voltix.load()          # loaded once and shared by every test app
 TEMP_DIR = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 _counter = [0]
 
@@ -53,10 +53,10 @@ def test_health():
     assert body["tariff_slabs"] == SERVICE.tariff.num_slabs
 
 
-def test_cors_header_for_flutter_web():
-    response = new_client().get("/health", headers={"Origin": "http://localhost:5000"})
+def test_cors_header_for_web_app():
+    response = new_client().get("/health", headers={"Origin": "http://localhost:5173"})
     # flask-cors echoes the caller's origin, which allows any origin.
-    assert response.headers.get("Access-Control-Allow-Origin") == "http://localhost:5000"
+    assert response.headers.get("Access-Control-Allow-Origin") == "http://localhost:5173"
 
 
 def test_create_and_list_households():
@@ -258,7 +258,7 @@ def test_bad_profile():
 
 # ---------------------------------------------------------------- unexpected errors
 
-class BrokenService(WattWise):
+class BrokenService(Voltix):
     def forecast_month_end(self, daily_kwh, cutoff_date=None):
         raise RuntimeError("secret internal detail")
 

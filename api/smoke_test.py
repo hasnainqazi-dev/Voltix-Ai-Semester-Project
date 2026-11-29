@@ -1,7 +1,7 @@
 """Smoke test: start the real API on a temporary demo database and call every endpoint over HTTP.
 
 It seeds a fresh demo household (like api/seed_demo.py) into a temporary SQLite file,
-so api/wattwise.db is not touched. Needs course_project/data/processed/ (notebooks 01 and 05).
+so api/voltix.db is not touched. Needs course_project/data/processed/ (notebooks 01 and 05).
 
 Run from the project root:
     python -m api.smoke_test

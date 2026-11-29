@@ -1,4 +1,4 @@
-"""WattWise REST API: a thin Flask layer over core.service.WattWise.
+"""Voltix REST API: a thin Flask layer over core.service.Voltix.
 
 Run from the project root:
     flask --app api.app run
@@ -24,12 +24,12 @@ if str(PROJECT_ROOT / "course_project") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "course_project"))
 
 from core.appliances import Appliance, appliance_breakdown  # noqa: E402
-from core.service import InputError, WattWise, to_daily_series  # noqa: E402
+from core.service import InputError, Voltix, to_daily_series  # noqa: E402
 from core.tips import saving_tips  # noqa: E402
 
 from api.db import Database  # noqa: E402
 
-DEFAULT_DB_FILE = Path(__file__).resolve().parent / "wattwise.db"
+DEFAULT_DB_FILE = Path(__file__).resolve().parent / "voltix.db"
 ALERT_DAYS = 30          # insights check the last 30 days for unusual usage
 ANALYSIS_DAILY_DAYS = 90  # analysis returns the last 90 daily readings for charts
 MAX_NAME_LENGTH = 100
@@ -39,10 +39,10 @@ def create_app(db_file=None, service=None):
     """Build the Flask app. Tests pass a temporary db_file and a shared service."""
     app = Flask(__name__)
     app.json.sort_keys = False   # keep the key order of the core results
-    CORS(app)                    # allow Flutter web (another origin) to call the API
+    CORS(app)                    # allow the web app on another origin (VITE_API_URL) to call the API
 
     db = Database(db_file or DEFAULT_DB_FILE)
-    wattwise = service or WattWise.load()
+    voltix = service or Voltix.load()
 
     # ------------------------------------------------------------ errors
 
@@ -91,8 +91,8 @@ def create_app(db_file=None, service=None):
             "status": "ok",
             "database": "ok" if db.ping() else "error",
             "models_loaded": True,
-            "slab_model": wattwise.slab_model_name,
-            "tariff_slabs": wattwise.tariff.num_slabs,
+            "slab_model": voltix.slab_model_name,
+            "tariff_slabs": voltix.tariff.num_slabs,
         })
 
     # ------------------------------------------------------------ households
@@ -140,7 +140,7 @@ def create_app(db_file=None, service=None):
         profile = body.get("profile") if isinstance(body, dict) else None
         if profile is None:
             raise InputError('Send {"profile": [48 numbers]} (average kWh for each half hour of the day).')
-        cluster = wattwise.assign_cluster(profile)   # validates the 48 values
+        cluster = voltix.assign_cluster(profile)   # validates the 48 values
         db.set_profile(household_id, profile)
         return jsonify({"household_id": household_id, "profile_saved": True, **cluster})
 
@@ -171,13 +171,13 @@ def create_app(db_file=None, service=None):
             "missing_dates": missing,
             "note": (f"{len(missing)} day(s) have no reading, so units so far are too low." if missing else None),
             "units_so_far": round(float(in_month.sum()), 3),
-            "bill": wattwise.calculate_bill(float(in_month.sum())),
+            "bill": voltix.calculate_bill(float(in_month.sum())),
         })
 
     @app.get("/households/<int:household_id>/forecast")
     def forecast(household_id):
         household_or_404(household_id)
-        result = wattwise.forecast_month_end(readings_or_error(household_id), request.args.get("cutoff"))
+        result = voltix.forecast_month_end(readings_or_error(household_id), request.args.get("cutoff"))
         return jsonify({"household_id": household_id, **result})
 
     @app.get("/households/<int:household_id>/forecast/next-days")
@@ -186,13 +186,13 @@ def create_app(db_file=None, service=None):
         days = request.args.get("days", "7")
         if not days.isdigit():
             raise InputError(f"days must be a whole number from 1 to 31, got {days!r}.")
-        result = wattwise.forecast_next_days(readings_or_error(household_id), int(days), request.args.get("cutoff"))
+        result = voltix.forecast_next_days(readings_or_error(household_id), int(days), request.args.get("cutoff"))
         return jsonify({"household_id": household_id, **result})
 
     @app.get("/households/<int:household_id>/slab-warning")
     def slab_warning(household_id):
         household_or_404(household_id)
-        result = wattwise.predict_slab(readings_or_error(household_id), request.args.get("cutoff"))
+        result = voltix.predict_slab(readings_or_error(household_id), request.args.get("cutoff"))
         return jsonify({"household_id": household_id, **result})
 
     # ------------------------------------------------------------ appliances
@@ -219,7 +219,7 @@ def create_app(db_file=None, service=None):
     @app.get("/households/<int:household_id>/appliances/breakdown")
     def appliances_breakdown(household_id):
         household_or_404(household_id)
-        result = appliance_breakdown(appliances_of(household_id), wattwise.bill_calculator)
+        result = appliance_breakdown(appliances_of(household_id), voltix.bill_calculator)
         return jsonify({"household_id": household_id, **result})
 
     # ------------------------------------------------------------ analysis
@@ -268,14 +268,14 @@ def create_app(db_file=None, service=None):
         series = readings_or_error(household_id)
         notes = []
 
-        cluster = wattwise.assign_cluster(db.get_profile(household_id))
+        cluster = voltix.assign_cluster(db.get_profile(household_id))
 
         # Unusual days: check each of the last ALERT_DAYS readings that has 7 complete days before it.
         checked, skipped, alerts = 0, 0, []
         for day in series.index[-ALERT_DAYS:]:
             window = series[(series.index >= day - pd.Timedelta(days=7)) & (series.index <= day)]
             try:
-                result = wattwise.is_unusual(window, day)
+                result = voltix.is_unusual(window, day)
             except InputError:
                 skipped += 1
                 continue
@@ -287,13 +287,13 @@ def create_app(db_file=None, service=None):
                          f"are not all recorded.")
 
         try:
-            slab = wattwise.predict_slab(series)
+            slab = voltix.predict_slab(series)
         except InputError as error:
             slab = None
             notes.append(f"No slab tips: {error}")
 
         appliances = appliances_of(household_id)
-        breakdown = appliance_breakdown(appliances, wattwise.bill_calculator) if appliances else None
+        breakdown = appliance_breakdown(appliances, voltix.bill_calculator) if appliances else None
 
         return jsonify({
             "household_id": household_id,
@@ -301,10 +301,10 @@ def create_app(db_file=None, service=None):
             "unusual_days": {
                 "checked_days": checked,
                 "skipped_days": skipped,
-                "threshold_kwh": round(wattwise.unusual_threshold, 3),
+                "threshold_kwh": round(voltix.unusual_threshold, 3),
                 "alerts": alerts,
             },
-            "tips": saving_tips(wattwise.bill_calculator, slab=slab, breakdown=breakdown,
+            "tips": saving_tips(voltix.bill_calculator, slab=slab, breakdown=breakdown,
                                 unusual_days=alerts, cluster=cluster),
             "notes": notes,
         })

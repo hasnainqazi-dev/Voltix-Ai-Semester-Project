@@ -1,4 +1,4 @@
-"""WattWise service: the one object the backend (API) calls.
+"""Voltix service: the one object the backend (API) calls.
 
 Every public method takes plain Python values and returns a plain dictionary that
 holds only str, int, float, bool, None, list and dict, so it can be sent as JSON.
@@ -27,7 +27,7 @@ from core.slab_features import SLAB_FEATURES, slab_feature_row
 from core.tariff import Tariff
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_MODELS_FILE = PROJECT_DIR / "models" / "wattwise_models.joblib"
+DEFAULT_MODELS_FILE = PROJECT_DIR / "models" / "voltix_models.joblib"
 DEFAULT_TARIFF_FILE = PROJECT_DIR / "tariffs" / "pk_tariff.csv"
 
 HISTORY_DAYS = 7                  # the forecast model needs the last 7 days (lag_7, rolling_mean_7)
@@ -131,7 +131,7 @@ def _plain(value):
 
 # ---------------------------------------------------------------- the service
 
-class WattWise:
+class Voltix:
     """Loads the saved models and the tariff once, then answers requests."""
 
     def __init__(self, bundle, tariff, holiday_dates=()):

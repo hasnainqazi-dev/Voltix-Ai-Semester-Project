@@ -13,7 +13,7 @@ CALC = BillCalculator(Tariff([(1, 100, 10), (101, 200, 20), (201, None, 30)], fi
 
 
 def slab_result(projected, days_remaining=10):
-    """A slab result shaped like WattWise.predict_slab, built from the small tariff."""
+    """A slab result shaped like Voltix.predict_slab, built from the small tariff."""
     status = CALC.slab_status(projected)
     return {"projected_total": projected, "days_remaining": days_remaining, **status}
 
