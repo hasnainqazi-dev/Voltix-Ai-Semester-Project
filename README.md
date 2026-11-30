@@ -1,18 +1,55 @@
 # Voltix - Electricity Bill & Usage Analyzer
 
-Voltix is an Artificial Intelligence semester project (BSAI, Riphah International University). From daily meter readings it:
+**An AI-powered electricity bill and usage analyzer for Pakistani households.**
+Artificial Intelligence course project, 3rd semester, BS Artificial Intelligence, Riphah International University.
 
-- calculates a household's electricity bill with Pakistan's slab-based tariff (slabs, fixed charge, tax);
+## Overview
+
+Pakistani electricity bills use a slab-based tariff: a few extra units at the end of the month can move a household into a much costlier slab. Voltix helps a household see this coming. From daily meter readings it:
+
+- calculates the electricity bill with Pakistan's slab-based tariff (slabs, fixed charge, tax);
 - forecasts daily use with Linear Regression (next 7 days and the month-end total);
 - warns before the household reaches a costlier slab (with a slab classifier as a second opinion);
 - breaks the bill down by appliance and gives rule-based saving tips;
 - shows monthly and daily usage charts, flags unusual days, and groups similar households with K-Means.
 
-The models are trained on the London Smart Meters dataset (300 UK households) and tested, without retraining, on 41 Pakistani homes (PRECON). Billing is always Pakistani. The project uses classical, explainable machine learning: Python, NumPy, Pandas, Matplotlib, scikit-learn and joblib (no deep learning).
+The models are trained on the London Smart Meters dataset (300 UK households) and tested, without retraining, on 41 Pakistani homes (PRECON). Billing is always Pakistani. The project uses classical, explainable machine learning (no deep learning).
 
 The project has three parts: the notebooks and core code (`course_project/`), a Flask REST API (`api/`) and a TypeScript web app (`web/`).
 
 > **Tariff rates are placeholders.** Every rupee amount (bills, slab warnings, appliance costs, tips) uses `course_project/tariffs/pk_tariff.csv`, which still contains example rates, not the real Pakistani tariff. See [Updating the tariff](#updating-the-tariff) for exactly what to edit.
+
+## Contents
+
+- [Tech stack](#tech-stack)
+- [Datasets](#datasets)
+- [Documentation](#documentation)
+- [Folder structure](#folder-structure)
+- [Setup](#setup)
+- [Run order](#run-order)
+- [Tests](#tests)
+- [Start the API](#start-the-api)
+- [Start the web app](#start-the-web-app)
+- [Updating the tariff](#updating-the-tariff)
+- [Course and license](#course-and-license)
+
+## Tech stack
+
+| Part | Technologies |
+|---|---|
+| Machine learning and analysis | Python 3.14, NumPy, Pandas, Matplotlib, scikit-learn, joblib, Jupyter |
+| Models | Linear Regression (forecast), Logistic Regression / KNN / Decision Tree / SVM (slab classifier), K-Means (household clustering) |
+| API | Flask, Flask-CORS, SQLite |
+| Web app | TypeScript, React, Vite, Vitest |
+
+## Datasets
+
+The datasets are not included in this repository (see [Setup](#setup) for where to put them).
+
+| Dataset | Used for |
+|---|---|
+| [Smart Meters in London](https://www.kaggle.com/datasets/jeanmidev/smart-meters-in-london) (UK Power Networks, Low Carbon London project) | Training and evaluating all models (300 households, 1 Jul 2012 - 31 Jan 2014) |
+| PRECON - Pakistan Residential Electricity Consumption (LUMS) | Testing the London forecast model on 41 Pakistani homes, without retraining |
 
 ## Documentation
 
@@ -138,3 +175,9 @@ The rates in `course_project/tariffs/pk_tariff.csv` are **placeholders**. Replac
 | `tax_percent` | `rate_per_unit` | Tax in percent of (energy charge + fixed charge) |
 
 After editing, run `python -m core.test_billing` (from `course_project/`) and restart the API. Changing only the rates needs nothing else. Changing the slab limits (`slab_start` / `slab_end`) changes the slab labels, so re-run notebooks 04 and 06 to retrain the slab classifier.
+
+## Course and license
+
+Voltix was built as the semester project for the Artificial Intelligence course (3rd semester, BS Artificial Intelligence) at Riphah International University. The project team is listed in the [project proposal](docs/proposal/Voltix_Project_Proposal.pdf).
+
+All rights reserved. The code is shared for viewing and academic evaluation; no license is granted to copy, modify or redistribute it.
