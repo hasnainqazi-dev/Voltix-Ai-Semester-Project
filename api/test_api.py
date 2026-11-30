@@ -200,6 +200,16 @@ def test_appliances_and_breakdown():
     assert [row["share_percent"] for row in body["appliances"]] == [75.0, 25.0]
 
 
+def test_delete_appliance():
+    client, hid = client_with_household()
+    appliance_id = client.post(f"/households/{hid}/appliances",
+                               json={"name": "Iron", "watts": 1000, "hours_per_day": 0.5}).get_json()["id"]
+    response = client.delete(f"/households/{hid}/appliances/{appliance_id}")
+    assert response.status_code == 200 and response.get_json()["deleted"] == appliance_id
+    assert client.get(f"/households/{hid}/appliances").get_json()["appliances"] == []
+    assert_error(client.delete(f"/households/{hid}/appliances/{appliance_id}"), 404, "no appliance")
+
+
 def test_bad_appliances():
     client, hid = client_with_household()
     url = f"/households/{hid}/appliances"
@@ -207,6 +217,37 @@ def test_bad_appliances():
     assert_error(client.post(url, json={"name": "Fan", "watts": 80, "hours_per_day": 30}), 400, "24")
     assert_error(client.post(url, json={"watts": 80, "hours_per_day": 3}), 400, "name")
     assert client.get(url).get_json()["appliances"] == []
+
+
+# ---------------------------------------------------------------- tariff, estimate, reading list and delete
+
+def test_tariff():
+    body = new_client().get("/tariff").get_json()
+    assert len(body["slabs"]) == SERVICE.tariff.num_slabs
+    assert body["slabs"][0] == {"slab": 1, "start": 1, "end": 100, "rate": SERVICE.tariff.slabs[0][2]}
+    assert body["slabs"][-1]["end"] is None
+    assert body["fixed_charge"] == SERVICE.tariff.fixed_charge and body["tax_percent"] == SERVICE.tariff.tax_percent
+
+
+def test_bill_estimate():
+    client = new_client()
+    body = client.get("/bill/estimate?units=250").get_json()
+    assert body["total"] == SERVICE.bill_calculator.total(250) and body["slab"] == SERVICE.tariff.slab_number(250)
+    assert_error(client.get("/bill/estimate?units=abc"), 400, "units")
+    assert_error(client.get("/bill/estimate"), 400, "units")
+    assert_error(client.get("/bill/estimate?units=-5"), 400)
+
+
+def test_list_and_delete_readings():
+    client, hid = client_with_household(days("2024-10-30", "2024-11-02", kwh=5))
+    november = client.get(f"/households/{hid}/readings?month=2024-11").get_json()["readings"]
+    assert november == [{"date": "2024-11-01", "kwh": 5.0}, {"date": "2024-11-02", "kwh": 5.0}]
+    assert len(client.get(f"/households/{hid}/readings").get_json()["readings"]) == 4
+    assert_error(client.get(f"/households/{hid}/readings?month=2024-13"), 400, "YYYY-MM")
+
+    response = client.delete(f"/households/{hid}/readings/2024-11-01")
+    assert response.status_code == 200 and response.get_json()["total_readings"] == 3
+    assert_error(client.delete(f"/households/{hid}/readings/2024-11-01"), 404, "no reading")
 
 
 # ---------------------------------------------------------------- analysis and insights

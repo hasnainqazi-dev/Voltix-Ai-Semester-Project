@@ -95,6 +95,26 @@ def create_app(db_file=None, service=None):
             "tariff_slabs": voltix.tariff.num_slabs,
         })
 
+    # ------------------------------------------------------------ tariff
+
+    @app.get("/tariff")
+    def tariff():
+        return jsonify({
+            "slabs": [{"slab": number, "start": start, "end": end, "rate": rate}
+                      for number, (start, end, rate) in enumerate(voltix.tariff.slabs, start=1)],
+            "fixed_charge": voltix.tariff.fixed_charge,
+            "tax_percent": voltix.tariff.tax_percent,
+        })
+
+    @app.get("/bill/estimate")
+    def bill_estimate():
+        units = request.args.get("units", "")
+        try:
+            value = float(units)
+        except ValueError:
+            raise InputError(f"units must be a number of 0 or more, got {units!r}.") from None
+        return jsonify(voltix.calculate_bill(value))   # core checks that units >= 0
+
     # ------------------------------------------------------------ households
 
     @app.post("/households")
@@ -132,6 +152,22 @@ def create_app(db_file=None, service=None):
             "last_date": str(series.index.max().date()),
             "total_readings": db.reading_count(household_id),
         })
+
+    @app.get("/households/<int:household_id>/readings")
+    def list_readings(household_id):
+        household_or_404(household_id)
+        month = request.args.get("month")
+        if month is not None and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
+            raise InputError(f"month must look like YYYY-MM, got {month!r}.")
+        return jsonify({"household_id": household_id, "readings": db.list_readings(household_id, month)})
+
+    @app.delete("/households/<int:household_id>/readings/<date>")
+    def delete_reading(household_id, date):
+        household_or_404(household_id)
+        if not db.delete_reading(household_id, date):
+            abort(404, description=f"Household {household_id} has no reading on {date}.")
+        return jsonify({"household_id": household_id, "deleted": date,
+                        "total_readings": db.reading_count(household_id)})
 
     @app.put("/households/<int:household_id>/profile")
     def set_profile(household_id):
@@ -215,6 +251,13 @@ def create_app(db_file=None, service=None):
     def list_appliances(household_id):
         household_or_404(household_id)
         return jsonify({"household_id": household_id, "appliances": db.list_appliances(household_id)})
+
+    @app.delete("/households/<int:household_id>/appliances/<int:appliance_id>")
+    def delete_appliance(household_id, appliance_id):
+        household_or_404(household_id)
+        if not db.delete_appliance(household_id, appliance_id):
+            abort(404, description=f"Household {household_id} has no appliance {appliance_id}.")
+        return jsonify({"household_id": household_id, "deleted": appliance_id})
 
     @app.get("/households/<int:household_id>/appliances/breakdown")
     def appliances_breakdown(household_id):

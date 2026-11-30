@@ -103,7 +103,7 @@ k = 3 was chosen (elbow plot and three groups that are easy to name), although k
 
 | Check | Result |
 |---|---|
-| Python tests (core and API) | 8 + 20 + 4 + 7 + 21 = 60 tests pass |
+| Python tests (core and API) | 8 + 20 + 4 + 7 + 25 = 64 tests pass |
 | API smoke test (real HTTP, every endpoint, seeded demo household) | 19 of 19 checks pass |
 | Demo household (MAC000108, 60 days to 15 Nov 2013) | 47.3 kWh / Rs 604.26 so far; forecast 106.5 kWh; slab 2; estimated bill Rs 1,157.36; classifier says slab 1; cluster "low" |
-| Web app (TypeScript) | strict `tsc` type check: no errors; `vitest`: 12 tests pass; every page checked in Chrome against the live API, in light and dark mode and at 375 px wide |
+| Web app (TypeScript) | strict `tsc` type check: no errors; `vitest`: 21 tests pass; every page checked in Chrome against the live API, in light and dark mode and at 500 px wide |

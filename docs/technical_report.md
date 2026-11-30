@@ -33,7 +33,7 @@ Three machine-learning models do the AI work:
  web/   TypeScript web app       (shows the results, sends readings)
 ```
 
-All calculations live in `core/`. The notebooks, the API and the tests import the same code, so a feature is computed the same way in training and in use. The API only validates the request shape, stores data and calls `core`. The web app never calculates anything itself.
+All calculations live in `core/`. The notebooks, the API and the tests import the same code, so a feature is computed the same way in training and in use. The API only validates the request shape, stores data and calls `core`. The web app never computes bills, forecasts, slabs or model outputs itself; it only does display arithmetic on API results (running totals for the month chart, weekday averages, an appliance's watts × hours preview before it is saved).
 
 ## 3. Methodology
 

@@ -50,6 +50,32 @@ The responses below are real responses from the demo database (household 1 = dem
 {"status": "ok", "database": "ok", "models_loaded": true, "slab_model": "SVM (RBF)", "tariff_slabs": 8}
 ```
 
+### `GET /tariff`
+
+The slab tariff the API bills with (from `course_project/tariffs/pk_tariff.csv`). `end` is `null` for the last, open slab. The web app uses it to draw the slab staircase.
+
+```json
+{"slabs": [
+  {"slab": 1, "start": 1, "end": 100, "rate": 7.74},
+  {"slab": 2, "start": 101, "end": 200, "rate": 10.06}, "...",
+  {"slab": 8, "start": 701, "end": null, "rate": 30.0}],
+ "fixed_charge": 150.0, "tax_percent": 17.0}
+```
+
+### `GET /bill/estimate?units=N`
+
+The bill for any monthly total, with where it sits in the slabs (`core` `calculate_bill`). The web app's "what if" planner uses it. `units` must be a number >= 0, otherwise `400`.
+
+`GET /bill/estimate?units=212`
+
+```json
+{"units": 212.0, "slab": 3,
+ "slabs": [{"slab": 1, "units": 100, "rate": 7.74, "amount": 774.0}, {"slab": 2, "units": 100, "rate": 10.06, "amount": 1006.0},
+           {"slab": 3, "units": 12.0, "rate": 12.15, "amount": 145.8}],
+ "energy_charge": 1925.8, "fixed_charge": 150.0, "tax": 352.89, "total": 2428.69,
+ "slab_rate": 12.15, "slab_limit": 300, "units_to_next_slab": 88.0, "at_slab_limit": false, "next_slab": 4, "next_slab_rate": 19.55}
+```
+
 ### `POST /households`
 
 Request: `{"name": "My home"}` → `201`
@@ -81,6 +107,22 @@ Bad request: `{"date": "2024-11-04", "kwh": -3}` → `400`
 
 ```json
 {"error": "kWh on 2024-11-04 cannot be negative, got -3.0."}
+```
+
+### `GET /households/<id>/readings[?month=YYYY-MM]`
+
+The stored readings in date order, optionally only one month.
+
+```json
+{"household_id": 1, "readings": [{"date": "2013-11-01", "kwh": 3.306}, {"date": "2013-11-02", "kwh": 3.275}, "..."]}
+```
+
+### `DELETE /households/<id>/readings/<YYYY-MM-DD>`
+
+Deletes one day's reading. No reading on that day → `404`.
+
+```json
+{"household_id": 2, "deleted": "2024-11-02", "total_readings": 2}
 ```
 
 ### `PUT /households/<id>/profile`
@@ -170,6 +212,14 @@ Request: `{"name": "Ceiling fan", "watts": 80, "hours_per_day": 10}` → `201`. 
 {"household_id": 1, "appliances": [
   {"id": 1, "name": "Refrigerator", "watts": 150.0, "hours_per_day": 8.0},
   {"id": 2, "name": "LED lights", "watts": 60.0, "hours_per_day": 6.0}, "..."]}
+```
+
+### `DELETE /households/<id>/appliances/<appliance_id>`
+
+Deletes one appliance. Unknown appliance → `404`.
+
+```json
+{"household_id": 2, "deleted": 6}
 ```
 
 ### `GET /households/<id>/appliances/breakdown`

@@ -98,7 +98,7 @@ These criteria were set before the final evaluation. The results come from [`viv
 | Slab classifier is rarely far off | within one slab >= 95% | 99.4% | Yes |
 | Clusters show real structure | silhouette > 0.25 | 0.416 (k = 3) | Yes |
 | London model beats the baseline in Pakistan | lower MAE | 3.474 vs 3.439 kWh | **No** - better in 24 of 41 homes |
-| Software works end to end | all tests pass | 60 unit tests and 19 of 19 smoke checks | Yes |
+| Software works end to end | all tests pass | 64 unit tests and 19 of 19 smoke checks | Yes |
 
 ## 9. Expected outcomes
 

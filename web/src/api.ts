@@ -29,6 +29,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const get = <T>(path: string) => request<T>(path);
 const send = <T>(method: "POST" | "PUT", path: string, data: unknown) =>
   request<T>(path, { method, body: JSON.stringify(data) });
+const remove = <T>(path: string) => request<T>(path, { method: "DELETE" });
 
 // ---------------------------------------------------------------- types
 
@@ -38,6 +39,36 @@ export interface Health {
   models_loaded: boolean;
   slab_model: string;
   tariff_slabs: number;
+}
+
+export interface TariffSlab {
+  slab: number;
+  start: number;
+  /** null for the last, open slab */
+  end: number | null;
+  rate: number;
+}
+
+export interface Tariff {
+  slabs: TariffSlab[];
+  fixed_charge: number;
+  tax_percent: number;
+}
+
+export interface BillEstimate {
+  units: number;
+  slab: number;
+  slabs: BillSlab[];
+  energy_charge: number;
+  fixed_charge: number;
+  tax: number;
+  total: number;
+  slab_rate: number;
+  slab_limit: number | null;
+  units_to_next_slab: number | null;
+  at_slab_limit: boolean;
+  next_slab: number | null;
+  next_slab_rate: number | null;
 }
 
 export interface Household {
@@ -184,9 +215,15 @@ const home = (id: number) => `/households/${id}`;
 
 export const api = {
   health: () => get<Health>("/health"),
+  tariff: () => get<Tariff>("/tariff"),
+  estimate: (units: number) => get<BillEstimate>(`/bill/estimate?units=${units}`),
   households: () => get<{ households: Household[] }>("/households").then((r) => r.households),
   createHousehold: (name: string) => send<{ id: number; name: string }>("POST", "/households", { name }),
   addReadings: (id: number, readings: Reading[]) => send<SaveReadingsResult>("POST", `${home(id)}/readings`, readings),
+  readings: (id: number, month?: string) =>
+    get<{ readings: Reading[] }>(`${home(id)}/readings${month ? `?month=${month}` : ""}`).then((r) => r.readings),
+  deleteReading: (id: number, date: string) =>
+    remove<{ deleted: string; total_readings: number }>(`${home(id)}/readings/${date}`),
   setProfile: (id: number, profile: number[]) => send<Cluster>("PUT", `${home(id)}/profile`, { profile }),
   bill: (id: number, month?: string) => get<BillResult>(`${home(id)}/bill${month ? `?month=${month}` : ""}`),
   nextDays: (id: number, days = 7) => get<NextDaysForecast>(`${home(id)}/forecast/next-days?days=${days}`),
@@ -194,6 +231,8 @@ export const api = {
   appliances: (id: number) => get<{ appliances: Appliance[] }>(`${home(id)}/appliances`).then((r) => r.appliances),
   addAppliance: (id: number, appliance: Omit<Appliance, "id">) =>
     send<Appliance & { monthly_units: number }>("POST", `${home(id)}/appliances`, appliance),
+  deleteAppliance: (id: number, applianceId: number) =>
+    remove<{ deleted: number }>(`${home(id)}/appliances/${applianceId}`),
   breakdown: (id: number) => get<Breakdown>(`${home(id)}/appliances/breakdown`),
   analysis: (id: number) => get<Analysis>(`${home(id)}/analysis`),
   insights: (id: number) => get<Insights>(`${home(id)}/insights`),

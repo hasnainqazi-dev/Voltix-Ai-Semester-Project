@@ -36,6 +36,24 @@ describe("api client", () => {
     ]);
   });
 
+  it("calls the tariff, estimate, reading list and delete endpoints", async () => {
+    const fetchMock = mockFetch(200, { readings: [], deleted: 1 });
+    await api.tariff();
+    await api.estimate(212.5);
+    await api.readings(2, "2013-11");
+    await api.deleteReading(2, "2013-11-04");
+    await api.deleteAppliance(2, 7);
+    const calls = fetchMock.mock.calls.map((call) => call as unknown as [string, RequestInit | undefined]);
+    expect(calls.map(([url]) => url)).toEqual([
+      "/api/tariff",
+      "/api/bill/estimate?units=212.5",
+      "/api/households/2/readings?month=2013-11",
+      "/api/households/2/readings/2013-11-04",
+      "/api/households/2/appliances/7",
+    ]);
+    expect(calls.slice(3).map(([, init]) => init?.method)).toEqual(["DELETE", "DELETE"]);
+  });
+
   it("unwraps list responses", async () => {
     mockFetch(200, { households: [{ id: 1, name: "Home", reading_count: 0, first_date: null, last_date: null }] });
     expect((await api.households())[0]?.name).toBe("Home");

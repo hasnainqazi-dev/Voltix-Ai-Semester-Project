@@ -112,6 +112,19 @@ class Database:
     def reading_count(self, household_id):
         return self._query("SELECT COUNT(*) AS n FROM readings WHERE household_id = ?", (household_id,))[0]["n"]
 
+    def list_readings(self, household_id, month=None):
+        """Readings as [{"date", "kwh"}] in date order, optionally only one month ("YYYY-MM")."""
+        if month:
+            return self._query("SELECT date, kwh FROM readings WHERE household_id = ? AND substr(date, 1, 7) = ? "
+                               "ORDER BY date", (household_id, month))
+        return self._query("SELECT date, kwh FROM readings WHERE household_id = ? ORDER BY date", (household_id,))
+
+    def delete_reading(self, household_id, date):
+        """Delete one day's reading. Returns True when a reading was deleted."""
+        _, count = self._query("DELETE FROM readings WHERE household_id = ? AND date = ?",
+                               (household_id, date), write=True)
+        return count > 0
+
     def readings_series(self, household_id):
         """All readings of a household as a pandas Series of kWh indexed by date (sorted)."""
         rows = self._query("SELECT date, kwh FROM readings WHERE household_id = ? ORDER BY date", (household_id,))
@@ -130,6 +143,12 @@ class Database:
         return self._query(
             "SELECT id, name, watts, hours_per_day FROM appliances WHERE household_id = ? ORDER BY id",
             (household_id,))
+
+    def delete_appliance(self, household_id, appliance_id):
+        """Delete one appliance. Returns True when an appliance was deleted."""
+        _, count = self._query("DELETE FROM appliances WHERE household_id = ? AND id = ?",
+                               (household_id, appliance_id), write=True)
+        return count > 0
 
     # ------------------------------------------------------------ profile
 
