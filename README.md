@@ -19,8 +19,13 @@ The project has three parts: the notebooks and core code (`course_project/`), a 
 
 > **Tariff rates are placeholders.** Every rupee amount (bills, slab warnings, appliance costs, tips) uses `course_project/tariffs/pk_tariff.csv`, which still contains example rates, not the real Pakistani tariff. See [Updating the tariff](#updating-the-tariff) for exactly what to edit.
 
+![Voltix web app: the "This month" page with the projected bill, slab staircase, running total, what-if planner and calendar](docs/screenshots/this-month-dark.png)
+
 ## Contents
 
+- [Screenshots](#screenshots)
+- [Key results](#key-results)
+- [Architecture](#architecture)
 - [Tech stack](#tech-stack)
 - [Datasets](#datasets)
 - [Documentation](#documentation)
@@ -32,6 +37,53 @@ The project has three parts: the notebooks and core code (`course_project/`), a 
 - [Start the web app](#start-the-web-app)
 - [Updating the tariff](#updating-the-tariff)
 - [Course and license](#course-and-license)
+
+## Screenshots
+
+All screenshots show the built-in demo household (60 days of London household MAC000108, up to 15 Nov 2013). The app follows the system theme and can also be switched to light or dark.
+
+| This month (light theme) | Usage & bills |
+|---|---|
+| ![This month page in the light theme](docs/screenshots/this-month-light.png) | ![Usage and bills page: monthly columns coloured by slab, weekday averages, daily trend and a slab-by-slab bill statement](docs/screenshots/usage-and-bills.png) |
+| **Projected bill, slab warning, what-if planner and calendar** | **Monthly units by slab, weekday pattern, daily trend and the bill statement** |
+
+| Readings | Appliances |
+|---|---|
+| ![Readings page: month calendar of daily readings and a paste-or-drop import box](docs/screenshots/readings.png) | ![Appliances page: add an appliance and see where the units and rupees go](docs/screenshots/appliances.png) |
+| **Calendar of daily meter readings, with bulk import** | **Appliance breakdown of units and cost** |
+
+| Insights |
+|---|
+| ![Insights page: saving tips, K-Means usage group and unusual days](docs/screenshots/insights.png) |
+| **Saving tips, K-Means usage group and unusual-day check** |
+
+## Key results
+
+All results are on held-out data (time-based split for forecasting, unseen households for the classifier). Full details are in the [results summary](docs/viva/results_summary.md).
+
+| Task | Model | Result | Compared with |
+|---|---|---|---|
+| Daily forecast (London, test) | Linear Regression | MAE **1.998** kWh/day, R² **0.833** | Naive "same as yesterday": MAE 2.290 (12.8% worse) |
+| Month-end projection (cut-off day 15) | Linear Regression, day by day | RMSE **47.2** units, R² **0.97**, right slab 80.8% | Simple average rule: RMSE 69.0, right slab 82.2% |
+| Slab classification (60 unseen households) | SVM (RBF) | Accuracy **0.831**, within one slab 0.994 | Simple rule: 0.843 |
+| Household clustering | K-Means, k = 3 | Silhouette 0.416; low / medium / high groups | Elbow method and silhouette for k = 2 to 8 |
+| Pakistan test (41 PRECON homes, no retraining) | London Linear Regression | MAE 3.474, R² **0.889** | Naive baseline: MAE 3.439 |
+
+The evaluation reports where simple baselines do as well as or better than the models (slab accuracy and the Pakistan test). The app therefore shows the classifier only as a second opinion. Limitations are listed in full in [limitations](docs/viva/limitations.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[London Smart Meters<br/>and PRECON data] --> B[Jupyter notebooks 01-07<br/>clean, explore, train, evaluate]
+    B --> C[(Saved models<br/>.joblib)]
+    T[Pakistani tariff<br/>pk_tariff.csv] --> D
+    C --> D[Core Python package<br/>billing, forecast, slabs, tips]
+    D --> E[Flask REST API<br/>+ SQLite]
+    E --> F[React + TypeScript<br/>web app]
+```
+
+The notebooks train and save the models. The core package loads them and does all billing and prediction. The API stores households, readings and appliances in SQLite, and the web app only displays what the API returns.
 
 ## Tech stack
 
@@ -75,6 +127,7 @@ The datasets are not included in this repository (see [Setup](#setup) for where 
 - `api/` - Flask REST API
 - `web/` - TypeScript web app (React + Vite)
 - `docs/` - requirements specification, technical report, proposal, results, limitations, viva questions
+- `docs/screenshots/` - screenshots of the web app used in this README
 
 ## Setup
 
